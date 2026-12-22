@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>投递台</title>
+<style>
+*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+main{max-width:1120px;margin:30px auto;padding:0 24px 60px}
+h1{margin:0}h2{font-size:18px;margin:0}p{line-height:1.7;color:var(--ink2);margin:6px 0}
+a{color:var(--accent)}
+.hero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.hero p{margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.kpis a{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;text-decoration:none;color:var(--ink2);font-size:14px}
+.kpis a:hover{border-color:var(--accent-line);box-shadow:var(--shadow)}
+.kpis b{display:block;font-size:30px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}.kpis a.hot b{color:var(--salary)}
+.setup{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-top:20px;overflow:hidden}
+.setup header{padding:20px 24px 14px}.setup .td-bar{margin-top:12px;height:6px}
+.st{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:15px 24px;border-top:1px solid var(--line2)}
+.st .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;background:var(--gray-bg);color:var(--gray)}
+.st.ok .n{background:var(--accent-soft);color:var(--accent)}.st.now{background:var(--accent-soft)}.st.now .n{background:var(--accent);color:var(--accent-ink)}
+.st b{font-size:15.5px}.st p{font-size:14px;margin:2px 0 0}.st .opt{font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.st .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:14px;padding:7px 15px;white-space:nowrap}
+html.td-tool body .st.now .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:20px}
+.grid a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none}
+.grid a:hover{border-color:var(--accent-line);box-shadow:var(--shadow)}.grid h2{font-size:16px}.grid p{font-size:14px;margin:6px 0 0}
+#err{color:var(--red)}#foot{font-size:13.5px;color:var(--muted);margin-top:22px}
+@media(max-width:720px){.kpis{grid-template-columns:1fr 1fr}.st{grid-template-columns:32px 1fr}.st .btn{grid-column:2;justify-self:start;margin-top:8px}}
+</style>
+<link rel="stylesheet" href="/theme.css"><script src="/boot.js"></script>
+<main>
+<div class="hero"><div><h1 id="hi">投递台</h1><p id="date">找岗位、填网申、记进度，都在你自己的电脑上。</p></div></div>
+<p id="err" role="alert"></p>
+<section class="kpis" id="kpis" hidden></section>
+<section class="setup" id="setup" hidden></section>
+<nav class="grid" aria-label="功能">
+<a href="/finder"><h2>AI找工作</h2><p>按你的求职方向联网找新岗位，去重、打分，挑好了导入岗位库。</p></a>
+<a href="/"><h2>岗位库</h2><p>看所有岗位和投递进度，标星、排序、让 AI 评估、清退过期的。</p></a>
+<a href="/batch"><h2>网申助手</h2><p>按你的简历逐项填网申，可以单独填一份，也可以最多 5 份一起填。提交由你自己点。</p></a>
+<a href="/tools#recruit"><h2>招聘信息识别</h2><p>把公告文字、公众号链接、海报截图整理成岗位，核对后导入。</p></a>
+<a href="/tools#exam"><h2>笔面试日历</h2><p>识别笔试、面试通知，更新进度，写进 iCloud 日历或下载 .ics。</p></a>
+</nav>
+<p id="foot">关掉启动它的终端窗口就会退出。</p>
+</main>
+<script src="/nav.js"></script>
+<script>
+(async function(){
+  var $ = function(id){ return document.getElementById(id); }, esc = TD.esc;
+  try{
+    var got = await Promise.all([TD.post('/api/setup/status'), fetch('/api/jobs').then(function(r){ return r.json(); })]), s = got[0], jobs = got[1];
+    var steps = [
+      [s.ai.ok, '配好一家 AI', s.ai.ok ? '正在用 ' + esc(s.ai.name) + '。' : '只要买任意一家的“标准 API”，按用量付费：智谱 GLM、Kimi、DeepSeek、OpenAI、Anthropic 选一家，充一点余额，把 API Key 粘贴进来。聊天会员不能当 API 用，搜索服务不用另外买。', '/tools#settings', s.ai.ok ? '更换' : '去设置'],
+      [s.resume.ok, '填好主简历', s.resume.ok ? '已保存。' : '可以导入 Word、PDF 或文字，让 AI 整理成固定格式，你核对一遍再保存。', '/resume', s.resume.ok ? '修改' : '去填写'],
+      [s.target.ok && s.target.paths > 0, '说清楚要找什么', s.target.paths ? '有 ' + s.target.paths + ' 个求职方向。' : '写下届别、岗位、城市，AI 会按简历列出方向和搜索词，你勾选就行。', '/finder', s.target.paths ? '修改' : '去填写'],
+      [s.browser.ok, '装好 Google Chrome', s.browser.ok ? '已找到。填网申和免费搜索会用一个单独的 Chrome 窗口，不动你平时的。' : '没找到 Chrome。到 google.cn/chrome 下载安装，再刷新这一页。', s.browser.ok ? '/autofill' : 'https://www.google.cn/chrome/', s.browser.ok ? '查看' : '去下载'],
+      [s.campus.n > 0, '加几个高校就业网', s.campus.n ? '已加 ' + s.campus.n + ' 个。' : '很多校招只发在学校就业网上。页面里有怎么选学校、怎么找正确入口的说明。', '/finder#campusBox', s.campus.n ? '修改' : '去添加', true]
+    ];
+    var must = steps.filter(function(x){ return !x[5]; }), done = must.filter(function(x){ return x[0]; }).length, now = steps.findIndex(function(x){ return !x[0]; }), ready = done === must.length;
+    if(!ready || !jobs.records.length){
+      $('setup').hidden = false;
+      $('setup').innerHTML = '<header><h2>' + (ready ? '准备好了，去找第一批岗位吧' : '先做这几步，做完就能用') + '</h2><div class="td-bar"><i style="width:' + (100 * done / must.length) + '%"></i></div></header>' + steps.map(function(x, i){
+        return '<div class="st' + (x[0] ? ' ok' : i === now ? ' now' : '') + '"><span class="n">' + (x[0] ? '✓' : i + 1) + '</span><div><b>' + x[1] + '</b>' + (x[5] ? '<span class="opt">可选</span>' : '') + '<p>' + x[2] + '</p></div><a class="btn" href="' + x[3] + '"' + (/^http/.test(x[3]) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + x[4] + '</a></div>';
+      }).join('');
+    }
+    var today = jobs.today, t0 = new Date(today + 'T00:00:00'), n = {todo: 0, fresh: 0, soon: 0, prog: 0};
+    var days = function(d){ return Math.round((new Date(d + 'T00:00:00') - t0) / 864e5); };
+    jobs.records.forEach(function(r){
+      var st = r['投递状态'] || '', open = !st || st === '未投递';
+      if(open && r['意向'] !== '不考虑') n.todo++;
+      if(st && !/未投递|已放弃|未通过|已拿/.test(st)) n.prog++;
+      if(r._deadline_kind === 'date' && r._deadline && days(r._deadline) >= 0 && days(r._deadline) <= 7 && (open || st === '填写中')) n.soon++;
+      if(r._imported && days(r._imported) >= -7) n.fresh++;
+    });
+    $('date').textContent = today.replace(/^(\d+)-(\d+)-(\d+)$/, function(_, y, m, d){ return y + ' 年 ' + (+m) + ' 月 ' + (+d) + ' 日，'; }) + '周' + '日一二三四五六'.charAt(t0.getDay()) + '。找岗位、填网申、记进度，都在你自己的电脑上。';
+    if(jobs.records.length){
+      $('kpis').hidden = false;
+      $('kpis').innerHTML = [['7 天内截止', 'soon'], ['待筛选', 'todo'], ['近 7 天新导入', 'fresh'], ['投递中', 'prog']].map(function(k){ return '<a href="/#' + k[1] + '"' + (k[1] === 'soon' && n.soon ? ' class="hot"' : '') + '><b>' + n[k[1]] + '</b>' + k[0] + '</a>'; }).join('');
+    }
+  }catch(e){ $('err').textContent = e.message; }
+})();
+</script></html>

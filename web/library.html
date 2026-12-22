@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岗位库 · 投递台</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.hidden{display:none!important}
+
+/* ---------- 顶栏 */
+header.top{background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;white-space:nowrap}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.stat b{color:var(--ink);font-weight:700;margin-left:2px}
+.stat:hover{border-color:var(--accent-line)}
+.spacer{flex:1}
+.sync{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dot.warn{background:var(--amber)} .dot.bad{background:var(--red)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07);background:var(--accent)}
+.btn.primary:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.small{padding:3px 10px;font-size:13px}
+
+/* ---------- 标签页 */
+nav.tabs{display:flex;gap:4px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tab{padding:10px 16px;border:none;background:none;cursor:pointer;font-size:15px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab .n{font-size:12px;background:var(--gray-bg);color:var(--gray);border-radius:999px;padding:0 7px;margin-left:4px}
+
+.banner{margin:12px 20px 0;padding:10px 14px;border-radius:8px;font-size:14px;display:flex;gap:10px;align-items:center}
+.banner.warn{background:var(--amber-bg);color:var(--amber)}
+.banner.bad{background:var(--red-bg);color:var(--red)}
+.banner.info{background:var(--blue-bg);color:var(--blue)}
+
+/* ---------- 岗位库布局 */
+.lib{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;padding:16px 20px 40px;align-items:start;max-width:1760px;margin:0 auto}
+#detailCol{display:none}
+@media (min-width:1220px){
+  .lib{grid-template-columns:240px minmax(340px,430px) minmax(0,1fr)}
+  #detailCol{display:block;position:sticky;top:calc(var(--nav-h) + 16px);height:calc(100vh - var(--nav-h) - 32px)}
+  #detailCol .scrim{display:none}#detailCol #drawerRoot{height:100%}
+  #detailCol .drawer{position:static;width:auto;height:100%;border:1px solid var(--line);border-radius:14px;box-shadow:none;animation:none;overflow:hidden}
+  #detailCol:not(:has(.drawer))::before{content:"点左边的岗位，在这里看详情、改进度";display:grid;place-items:center;height:240px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px}
+}
+aside.filters{position:sticky;top:calc(var(--nav-h) + 16px);max-height:calc(100vh - var(--nav-h) - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 18px}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);outline:none}
+.search input:focus{border-color:var(--accent);background:var(--panel)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.fgroup{margin-top:14px}
+.fgroup h4{margin:0 0 6px;font-size:12px;letter-spacing:.5px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.fgroup h4 a{font-weight:400;cursor:pointer;color:var(--muted);text-decoration:none}
+.fgroup h4 a:hover{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer;color:var(--ink2);user-select:none;line-height:1.7}
+.chip .c{color:var(--muted);font-size:11px;margin-left:3px}
+.chip:hover{border-color:var(--accent-line)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip.on .c{color:var(--accent)}
+.chip.zero{opacity:.45}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:none;background:var(--panel2);padding:5px 4px;font-size:13px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset{border:1px dashed var(--line);background:none;border-radius:8px;padding:3px 9px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-top:8px;cursor:pointer}
+select.sel{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+
+.listhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.listhead .count{font-size:14px;color:var(--ink2)}
+.listhead .count b{color:var(--ink);font-size:16px}
+.activef{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.af{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 8px;font-size:12px;cursor:pointer}
+.af:hover{text-decoration:line-through}
+.sortsel{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.fbtn{display:none}
+
+.jobs{display:flex;flex-direction:column;gap:8px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 11px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.job:hover{border-color:var(--accent-line);box-shadow:var(--shadow)}
+.job.sel{border-color:var(--accent);background:var(--accent-soft)}
+.job.dim{opacity:.55}
+.job-top{display:flex;align-items:flex-start;gap:6px}
+.job .pos{flex:1;min-width:0;font-weight:650;font-size:16px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.job .sal{flex:none;color:var(--salary);font-weight:700;font-size:15.5px;line-height:1.45;white-space:nowrap;font-variant-numeric:tabular-nums}.job .sal small{font-weight:400;font-size:12px;margin-right:2px}
+.job .co{font-size:14px;color:var(--ink2);margin-top:4px;overflow-wrap:anywhere}.job .co b{font-weight:600;color:var(--ink)}.job .co span{color:var(--muted)}
+.job-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line2)}.job.sel .job-foot{border-top-color:var(--accent-line)}
+.job-foot .upd{margin-left:auto;flex-direction:row;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.tag{font-size:12px;padding:0 7px;border-radius:5px;background:var(--gray-bg);color:var(--gray);line-height:1.8}
+.tag.cat{background:var(--blue-bg);color:var(--blue)}
+.tag.ai{background:var(--accent-soft);color:var(--accent)}
+.loc{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:3px;margin-left:4px}
+.dl{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.dl.ok{color:var(--green);background:var(--green-bg)}
+.dl.soon{color:var(--amber);background:var(--amber-bg)}
+.dl.urgent{color:var(--red);background:var(--red-bg)}
+.dl.past{color:var(--gray);background:var(--gray-bg);font-weight:400}
+.dl.asap{color:var(--amber);background:transparent;border:1px solid var(--amber-bg)}
+.dl.unk{color:var(--muted);font-weight:400}
+.dl.check{color:var(--amber);background:transparent;border:1px dashed var(--amber);font-weight:500;cursor:help}
+.upd{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.upd .imp.fresh{color:var(--accent);font-weight:600}
+.upd .pub{opacity:.8}
+.st{font-size:12.5px;padding:1px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.st.todo{color:var(--muted);border-color:var(--line)}
+.st.filling{color:var(--amber);background:var(--amber-bg)}
+.st.progress{color:var(--blue);background:var(--blue-bg)}
+.st.offer{color:var(--green);background:var(--green-bg);font-weight:600}
+.st.closed{color:var(--gray);background:var(--gray-bg)}
+.upd{font-size:12px;color:var(--muted)}
+.star{color:var(--star);font-size:15px}
+.more{margin:14px auto;display:block}
+.empty{padding:50px 20px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius)}
+
+/* ---------- 我的投递 */
+.board-wrap{padding:16px 20px 40px}
+.agenda{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px}
+.agenda h3,.col h3{margin:0 0 8px;font-size:14px}
+.agenda .item{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line2);cursor:pointer;align-items:center}
+.agenda .item:first-of-type{border-top:none}
+.agenda .date{width:120px;font-weight:600;color:var(--accent);font-size:14px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;min-height:120px}
+.col h3{display:flex;justify-content:space-between;color:var(--ink2)}
+.col h3 span{color:var(--muted);font-weight:400}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer;font-size:13.5px}
+.card:hover{border-color:var(--accent-line)}
+.card b{display:block;font-size:14px}
+.card .sub{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .kd{font-size:12px;color:var(--accent);margin-top:3px}
+
+/* ---------- 详情抽屉 */
+.scrim{position:fixed;inset:0;background:rgba(16,24,40,.28);z-index:55}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);background:var(--panel);z-index:56;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:slide .16s ease-out}
+@keyframes slide{from{transform:translateX(28px)}to{transform:none}}
+.dh{padding:16px 20px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.dh .t{flex:1;min-width:0}
+.dh h2{margin:0;font-size:20px;line-height:1.35}
+.dh .p{color:var(--ink2);margin-top:4px}
+.dh .ids{font-size:12px;color:var(--muted);margin-top:6px}
+.x{border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:6px}
+.x:hover{background:var(--gray-bg)}
+.db{flex:1;overflow:auto;padding:4px 20px 20px}
+.sec{margin-top:18px}
+.sec h3{font-size:13px;letter-spacing:.5px;color:var(--muted);margin:0 0 8px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sec h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:14px}
+.kv .k{color:var(--muted)}
+.kv .v{word-break:break-all}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.aibox{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
+.aibox.none{background:var(--panel2);border-style:dashed;border-color:var(--line);color:var(--muted)}
+.salary{font-weight:700;color:var(--salary)}
+.salary small{font-weight:400;color:var(--muted);margin-left:4px}
+.form label.l{display:block;font-size:13px;color:var(--ink2);margin:12px 0 5px;font-weight:600}
+.form input[type=text],.form input[type=date],.form textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);outline:none}
+.form input:focus,.form textarea:focus{border-color:var(--accent);background:var(--panel)}
+.form textarea{min-height:96px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 11px;font-size:14px;cursor:pointer}
+.opt:hover{border-color:var(--accent-line)}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.lastupd{font-size:12.5px;color:var(--muted);margin-top:10px}
+.savebar{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;align-items:center;background:var(--panel2)}
+.savebar .msg{flex:1;font-size:13px;color:var(--muted)}
+.savebar .msg.dirty{color:var(--amber);font-weight:600}
+.hist{font-size:13px}
+.hist .h{display:grid;grid-template-columns:132px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line2)}
+.hist .h:first-child{border-top:none}
+.hist .when{color:var(--muted)}
+
+/* ---------- 弹窗 / 提示 */
+.modal-bg{position:fixed;inset:0;background:rgba(16,24,40,.4);z-index:60;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border-radius:12px;box-shadow:var(--shadow-lg);width:min(460px,100%);padding:20px}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{margin:0 0 14px;color:var(--ink2);font-size:14px;white-space:pre-wrap}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.modal input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1a2333;color:#fff;padding:10px 18px;border-radius:10px;box-shadow:var(--shadow-lg);z-index:70;font-size:14px;max-width:min(560px,92vw)}
+.toast.warn{background:#8a4b05}
+.toast.bad{background:#a0271c}
+
+/* ---------- 整理 / 已清退 */
+.arch-tabs{display:flex;gap:6px;margin:10px 0 12px}
+.arch-tabs button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:14px}
+.arch-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.arow{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
+.arow .t{min-width:0}
+.arow .why{font-size:12.5px;color:var(--muted);margin-top:2px}
+.aform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0 10px;font-size:13px}
+.aform label{display:flex;flex-direction:column;gap:4px;color:var(--ink2)}
+.adirs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px 22px}
+.aform input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.arules{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2);margin-bottom:10px}
+.asum{font-size:13px;color:var(--ink2);margin:10px 0 6px;line-height:1.7}
+.stat.arch{border-style:dashed}
+
+@media (max-width: 900px){
+  header.top{padding:10px 14px;gap:10px}
+  .stats{display:none}
+  nav.tabs{padding:0 12px}
+  .lib{grid-template-columns:1fr;padding:12px}
+  aside.filters{position:static;max-height:none;display:none}
+  aside.filters.open{display:block}
+  .fbtn{display:inline-block}
+  .board-wrap{padding:12px}
+  .row2{grid-template-columns:1fr}
+  .kv{grid-template-columns:80px 1fr}
+}
+</style>
+<link rel="stylesheet" href="/theme.css"><script src="/boot.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">岗位库</div>
+  <div class="stats" id="stats"></div>
+  <div class="spacer"></div>
+  <div class="sync" id="sync"><span class="dot"></span><span>连接中…</span></div>
+  <button class="btn small" id="reloadBtn" title="重新读取表格">刷新</button>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-view="lib">找岗位</button>
+  <button class="tab" data-view="board">我的投递 <span class="n" id="boardN">0</span></button>
+</nav>
+<div id="banners"></div>
+
+<main>
+  <section class="lib" id="viewLib">
+    <aside class="filters" id="filters">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="text" placeholder="搜单位、岗位、城市、备注、AI解读…" autocomplete="off">
+      </div>
+      <div class="fgroup">
+        <h4>快捷</h4>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="fgroup">
+        <h4>截止时间</h4>
+        <div class="seg" id="dlSeg"></div>
+      </div>
+      <div id="facetBox"></div>
+      <div class="fgroup">
+        <h4>导入批次</h4>
+        <select class="sel" id="batch"></select>
+      </div>
+      <label class="check"><input type="checkbox" id="hideNo" checked> 隐藏标为“不考虑”的</label>
+      <label class="check"><input type="checkbox" id="onlyAi"> 只看有 AI 解读的</label>
+      <div class="fgroup"><button class="btn small" id="clearBtn">清空全部筛选</button> <button class="btn small" data-arch="plan" title="按规则找出可以清退的岗位；清退的可以恢复">整理 / 已清退</button></div>
+    </aside>
+    <div>
+      <div class="listhead">
+        <button class="btn small fbtn" id="fBtn">筛选</button>
+        <div class="count" id="count"></div>
+        <div class="activef" id="activef"></div>
+        <select class="sortsel" id="sort">
+          <option value="smart">先看新导入和快截止的</option>
+          <option value="score">按星标 + 闪电综合排序</option>
+          <option value="imported">按导入时间（新→旧）</option>
+          <option value="update">按发布/更新日期（新→旧）</option>
+          <option value="deadline">按截止时间（近→远）</option>
+          <option value="touched">按最近操作</option>
+          <option value="name">按单位名称</option>
+        </select>
+      </div>
+      <div class="jobs" id="jobs"></div>
+      <button class="btn more hidden" id="moreBtn">显示更多</button>
+    </div>
+    <div id="detailCol"></div>
+  </section>
+
+  <section class="board-wrap hidden" id="viewBoard">
+    <div class="agenda" id="agenda"></div>
+    <div class="board" id="board"></div>
+  </section>
+</main>
+
+<div id="drawerRoot"></div>
+<div id="archRoot"></div>
+<div id="modalRoot"></div>
+
+<script src="/nav.js"></script>
+<script src="/marks.js"></script>
+<script src="/job_eval.js"></script>
+<script>
+(function(){
+'use strict';
+
+// ============================================================ 状态
+var S = {
+  data: [], byId: {}, cfg: {statuses: [], intents: []}, sig: '', today: '', status: {},
+  view: 'lib', shown: 120, sort: 'smart', openId: null, dirty: false, base: null, draft: null,
+  online: true, lastLoad: 0, archived: [],
+  f: {q: '', dl: 'all', batch: '', todo: false, fresh: false, hideNo: true, onlyAi: false, unit: [], cat: [], dir: [], ind: [], city: [], intent: [], urg: [], st: []}
+};
+var M = window.TD_MARKS;
+var STARRED = ['三星', '两星', '一星'];
+var STATUS_GROUP_LABEL = {todo: '未投递', filling: '填写中', progress: '进行中', offer: '已拿Offer', closed: '已结束'};
+var CITY_SPLIT = /[、,，\/／;；\s]+|等/;
+var FRESH_DAYS = 7;     // 进表 7 天内的算“新导入”：排在前面、带“新”字
+var CHECK_AGE = 30;     // 截止时间没写明（“尽快投递”或看不出）、发布又超过 30 天的，标“截止待核对”
+
+// ============================================================ 小工具
+function $(s, el){ return (el || document).querySelector(s); }
+function $$(s, el){ return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function isUrl(s){ return /^https?:\/\//i.test(String(s || '').trim()); }
+function daysBetween(a, b){ // b - a，单位天；a/b 为 YYYY-MM-DD
+  var da = new Date(a + 'T00:00:00'), db = new Date(b + 'T00:00:00');
+  return Math.round((db - da) / 86400000);
+}
+function fmtMD(iso){ if(!iso) return ''; var p = iso.split('-'); return (+p[1]) + '月' + (+p[2]) + '日'; }
+function weekday(iso){ return '周' + '日一二三四五六'.charAt(new Date(iso + 'T00:00:00').getDay()); }
+function statusGroup(s){
+  if(!s || s === '未投递') return 'todo';
+  if(s === '填写中') return 'filling';
+  if(s === '已拿Offer') return 'offer';
+  if(s === '未通过' || s === '已放弃') return 'closed';
+  return 'progress';
+}
+
+var toastTimer = null;
+function toast(msg, kind, ms){
+  var old = $('.toast'); if(old) old.remove();
+  var t = document.createElement('div'); t.className = 'toast ' + (kind || ''); t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.remove(); }, ms || 2600);
+}
+
+function modal(opts){ // {title, text, input, buttons:[{label, value, primary}]} → Promise(value, inputValue)
+  return new Promise(function(resolve){
+    var root = $('#modalRoot');
+    var html = '<div class="modal-bg"><div class="modal" role="dialog"><h3>' + esc(opts.title) + '</h3>' +
+      (opts.text ? '<p>' + esc(opts.text) + '</p>' : '') +
+      (opts.input != null ? '<input type="text" id="mInput" value="' + esc(opts.input) + '" placeholder="' + esc(opts.placeholder || '') + '">' : '') +
+      '<div class="acts">' + opts.buttons.map(function(b, i){
+        return '<button class="btn ' + (b.primary ? 'primary' : '') + '" data-i="' + i + '">' + esc(b.label) + '</button>';
+      }).join('') + '</div></div></div>';
+    root.innerHTML = html;
+    var inp = $('#mInput', root); if(inp){ inp.focus(); inp.select(); }
+    function done(i){
+      var val = inp ? inp.value.trim() : null;
+      root.innerHTML = ''; document.removeEventListener('keydown', onKey, true);
+      resolve({value: i == null ? null : opts.buttons[i].value, input: val});
+    }
+    function onKey(e){
+      if(e.key === 'Escape'){ e.stopPropagation(); done(null); }
+      if(e.key === 'Enter' && inp){ e.preventDefault(); var p = opts.buttons.findIndex(function(b){ return b.primary; }); done(p < 0 ? 0 : p); }
+    }
+    document.addEventListener('keydown', onKey, true);
+    $$('.acts button', root).forEach(function(b){ b.onclick = function(){ done(+b.getAttribute('data-i')); }; });
+    $('.modal-bg', root).addEventListener('mousedown', function(e){ if(e.target === this) done(null); });
+  });
+}
+
+function api(path, opts){
+  opts = opts || {};
+  var init = {method: opts.method || 'GET', headers: {}};
+  if(init.method === 'POST'){ init.headers = {'Content-Type': 'application/json', 'X-Toudi-Request': '1'}; init.body = JSON.stringify(opts.body || {}); }
+  return fetch(path, init).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(j){ j.__status = res.status; return j; });
+  });
+}
+
+// ============================================================ 数据
+function derive(r, idx){
+  r._idx = idx;
+  r._sg = statusGroup(r['投递状态']);
+  r._dirs = (r['岗位方向'] || '其他').split(/[、,，\s]+/).filter(Boolean);
+  var cities = [];
+  String(r['工作地点'] || '').split(CITY_SPLIT).forEach(function(t){
+    t = t.trim().replace(/市$/, '');
+    if(!t) return;
+    if(/全国|各地|多地/.test(t)) t = '全国/多地';
+    else if(/海外|国外|境外|新加坡|香港/.test(t) && t !== '香港') t = t === '新加坡' ? '新加坡' : '海外';
+    else if(/未标|未明/.test(t)) t = '未标明';
+    if(cities.indexOf(t) < 0) cities.push(t);
+  });
+  r._cities = cities.length ? cities : ['未标明'];
+  var dl = r._deadline_kind;
+  r._days = (dl === 'date' && r._deadline) ? daysBetween(S.today, r._deadline) : null;
+  r._imp = r._imported || '';
+  r._impAge = r._imp ? daysBetween(r._imp, S.today) : null;            // 进表几天了
+  r._pubAge = /^\d{4}-\d{2}-\d{2}$/.test(r['更新日期'] || '') ? daysBetween(r['更新日期'], S.today) : null;
+  r._fresh = r._impAge != null && r._impAge <= FRESH_DAYS;
+  r._todo = (!r['投递状态'] || r['投递状态'] === '未投递') && r['意向'] !== '不考虑';
+  // 截止时间读不准：只写“尽快投递”或看不出日期、发布又早的，很可能已经结束，标出来请人核对，不当成“无期限”
+  r._dlcheck = dl !== 'date' && (r._pubAge == null || r._pubAge > CHECK_AGE);
+  r._search = [r['岗位ID'], r['单位名称'], r['可投递岗位'], r['工作地点'], r['备注'], r['单位性质'], r['行业'], r['岗位方向'], r['岗位类别'],
+    r['AI标签'], r['AI岗位解读'], r['任职要求'], r['薪资预估'], r['投递岗位'], r['人工备注'], r['投递状态'], r['意向']].join(' ').toLowerCase();
+  return r;
+}
+
+function loadData(quiet){
+  return api('/api/jobs').then(function(j){
+    if(j.__status !== 200){
+      setOnline(true);
+      showBanner('bad', (j.message || '读取表格失败') + '。稍等一下再点“刷新”。');
+      return;
+    }
+    S.cfg = j.config || S.cfg; S.today = j.today; S.sig = j.signature; S.status = j.status || {};
+    S.data = (j.records || []).map(derive);
+    S.archived = j.archived || [];
+    S.byId = {}; S.data.forEach(function(r){ S.byId[r['岗位ID']] = r; });
+    S.lastLoad = Date.now();
+    setOnline(true);
+    renderAll();
+    if(!S.openId && wide() && S.view === 'lib' && !A.open){ var top = currentRows()[0]; if(top) openDrawer(top['岗位ID']); }
+    if(S.openId && !S.dirty && S.byId[S.openId]) openDrawer(S.openId, true);
+    else if(S.openId && !S.byId[S.openId]) closeDrawer(true);
+    if(A.open) renderArchive();
+  }).catch(function(){ setOnline(false); });
+}
+
+// ============================================================ 筛选
+var FACETS = [
+  {key: 'unit', label: '单位性质', get: function(r){ return [r['单位性质'] || '未标']; }},
+  {key: 'cat', label: '岗位类别', get: function(r){ return [r['岗位类别'] || '校招']; }},
+  {key: 'dir', label: '岗位方向', get: function(r){ return r._dirs; }},
+  {key: 'ind', label: '行业', get: function(r){ return [r['行业'] || '其他']; }},
+  {key: 'city', label: '城市', get: function(r){ return r._cities; }, top: 16},
+  {key: 'intent', label: '星标', get: function(r){ return [r['意向'] || '未标记']; }, show: function(v){ return v === '未标记' ? v : M.starText(v); }},
+  {key: 'urg', label: '紧迫程度', get: function(r){ return [M.urgText(r._urg)]; }},
+  {key: 'st', label: '投递进度', get: function(r){ return [STATUS_GROUP_LABEL[r._sg]]; }}
+];
+
+function passBase(r, skip){
+  var f = S.f;
+  if(f.q){
+    var terms = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+    for(var i = 0; i < terms.length; i++) if(r._search.indexOf(terms[i]) < 0) return false;
+  }
+  if(skip !== 'dl' && f.dl !== 'all'){
+    var d = r._days, k = r._deadline_kind;
+    if(f.dl === 'open' && k === 'date' && d < 0) return false;
+    if(f.dl === 'soon' && !(k === 'date' && d >= 0 && d <= 7)) return false;
+    if(f.dl === 'asap' && k !== 'asap') return false;
+    if(f.dl === 'past' && !(k === 'date' && d < 0)) return false;
+    if(f.dl === 'check' && !r._dlcheck) return false;
+  }
+  if(f.batch && (r._imp || '未知') !== f.batch) return false;
+  if(f.todo && !r._todo) return false;
+  if(f.fresh && !r._fresh) return false;
+  if(f.onlyAi && !r['AI岗位解读']) return false;
+  if(f.hideNo && r['意向'] === '不考虑' && f.intent.indexOf('不考虑') < 0) return false;
+  for(var j = 0; j < FACETS.length; j++){
+    var fc = FACETS[j];
+    if(fc.key === skip) continue;
+    var sel = f[fc.key];
+    if(sel.length){
+      var vals = fc.get(r), hit = false;
+      for(var m = 0; m < vals.length; m++) if(sel.indexOf(vals[m]) >= 0){ hit = true; break; }
+      if(fc.key === 'city' && !hit && sel.some(function(c){ return String(r['工作地点'] || '').indexOf(c) >= 0; })) hit = true;
+      if(!hit) return false;
+    }
+  }
+  return true;
+}
+
+function sortRows(rows){
+  var s = S.sort;
+  var cmp;
+  if(s === 'deadline'){
+    var rank = function(r){
+      if(r._deadline_kind === 'date') return r._days >= 0 ? [0, r._days] : [3, -r._days];
+      if(r._deadline_kind === 'asap') return [1, 0];
+      return [2, 0];
+    };
+    cmp = function(a, b){ var x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || a._idx - b._idx; };
+  } else if(s === 'name'){
+    cmp = function(a, b){ return String(a['单位名称']).localeCompare(String(b['单位名称']), 'zh-Hans-CN') || a._idx - b._idx; };
+  } else if(s === 'smart' || s === 'imported'){
+    // smart（默认）：新导入的在最前（按进表时间），其次 7 天内截止的，再按截止远近、更新日期；
+    // 这样“今天才导入、但发布得早”的岗位不会因为更新日期早被排到后面去。
+    var srank = function(r){
+      if(r._fresh && r._todo) return [0, r._impAge];
+      if(r._deadline_kind === 'date' && r._days >= 0 && r._days <= 7) return [1, r._days];
+      if(r._deadline_kind === 'date' && r._days < 0) return [4, 0];
+      return [r._dlcheck ? 3 : 2, 0];
+    };
+    cmp = function(a, b){
+      var x = srank(a), y = srank(b);
+      if(s === 'imported') return String(b._imp).localeCompare(String(a._imp)) || a._idx - b._idx;
+      return x[0] - y[0] || x[1] - y[1] || a._idx - b._idx;
+    };
+  } else if(s === 'score'){   // 星数 + 闪电数（priority.py 算好的），和“网申助手”里排队的顺序相同；已截止、已投的在后面
+    cmp = function(a, b){
+      var oa = a._urg.days != null && a._urg.days < 0 || a._sg !== 'todo' && a._sg !== 'filling', ob = b._urg.days != null && b._urg.days < 0 || b._sg !== 'todo' && b._sg !== 'filling';
+      var ua = a._urg.solid ? a._urg.n : 1.5, ub = b._urg.solid ? b._urg.n : 1.5;
+      return oa - ob || b._score - a._score || ub - ua || (a._urg.days == null ? 9999 : a._urg.days) - (b._urg.days == null ? 9999 : b._urg.days) || b._star - a._star || a._idx - b._idx;
+    };
+  } else if(s === 'touched'){
+    cmp = function(a, b){ return (+b['更新戳'] || 0) - (+a['更新戳'] || 0) || a._idx - b._idx; };
+  } else {
+    cmp = function(a, b){ return a._idx - b._idx; };
+  }
+  return rows.slice().sort(cmp);
+}
+
+// ============================================================ 渲染
+function renderAll(){
+  renderStats(); renderFilters(); renderList(); renderBoard(); renderSync();
+}
+
+function renderStats(){
+  var d = S.data, open = 0, soon = 0, key = 0, prog = 0, todo = 0, fresh = 0;
+  d.forEach(function(r){
+    if(r._todo) todo++;
+    if(r._fresh) fresh++;
+    if(r._deadline_kind !== 'date' || r._days >= 0) open++;
+    if(r._deadline_kind === 'date' && r._days >= 0 && r._days <= 7) soon++;
+    if(r._star) key++;
+    if(r._sg === 'filling' || r._sg === 'progress' || r._sg === 'offer') prog++;
+  });
+  $('#stats').innerHTML =
+    '<span class="stat" data-p="all">全部<b>' + d.length + '</b></span>' +
+    '<span class="stat" data-p="todo" title="还没投、也没标“不考虑”的">待筛选<b>' + todo + '</b></span>' +
+    '<span class="stat" data-p="fresh" title="最近 ' + FRESH_DAYS + ' 天新进表的">新导入<b>' + fresh + '</b></span>' +
+    '<span class="stat" data-p="soon">7天内截止<b>' + soon + '</b></span>' +
+    '<span class="stat" data-p="key" title="标了一星到三星的">有星标<b>' + key + '</b></span>' +
+    '<span class="stat" data-p="prog">投递中<b>' + prog + '</b></span>' +
+    '<span class="stat arch" data-arch="list" title="清退的岗位不在岗位库里显示，可以恢复">已清退<b>' + (S.archived || []).length + '</b></span>';
+  $('#boardN').textContent = prog;
+}
+
+var PRESETS = [
+  {id: 'todo', label: '待筛选'},
+  {id: 'fresh', label: '新导入（7天内）'},
+  {id: 'soon', label: '7天内截止'},
+  {id: 'check', label: '截止待核对'},
+  {id: 'open', label: '未截止'},
+  {id: 'key', label: '有星标'},
+  {id: 'prog', label: '已在投递'},
+  {id: 'noai', label: '还没AI解读'}
+];
+function applyPreset(id){
+  clearFilters(true);
+  var f = S.f;
+  if(id === 'open') f.dl = 'open';
+  if(id === 'soon'){ f.dl = 'soon'; S.sort = 'deadline'; }
+  if(id === 'latest'){ f.batch = latestBatch(); }
+  if(id === 'todo'){ f.todo = true; S.sort = 'smart'; }
+  if(id === 'fresh'){ f.fresh = true; S.sort = 'imported'; }
+  if(id === 'check'){ f.dl = 'check'; f.todo = true; }
+  if(id === 'key'){ f.intent = STARRED.slice(); S.sort = 'score'; }
+  if(id === 'prog'){ f.st = ['填写中', '进行中', '已拿Offer']; }
+  if(id === 'noai'){ f.dl = 'open'; }
+  if(id === 'noai') S.noAiOnly = true; else S.noAiOnly = false;
+  if(S.view !== 'lib') switchView('lib');
+  saveFilters(); renderFilters(); renderList();
+}
+function latestBatch(){ var b = ''; S.data.forEach(function(r){ if((r._imp || '') > b) b = r._imp; }); return b; }
+
+function renderFilters(){
+  var f = S.f;
+  if(!$('#presets').children.length){
+    $('#presets').innerHTML = PRESETS.map(function(p){ return '<button class="preset" data-p="' + p.id + '">' + p.label + '</button>'; }).join('');
+  }
+  var DL = [['all', '全部'], ['open', '未截止'], ['soon', '7天内'], ['check', '待核对'], ['past', '已截止']];
+  $('#dlSeg').innerHTML = DL.map(function(x){ return '<button data-dl="' + x[0] + '" class="' + (f.dl === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+
+  var html = '';
+  FACETS.forEach(function(fc){
+    var counts = {}, order = [];
+    S.data.forEach(function(r){
+      var vals = fc.get(r);
+      var ok = passBase(r, fc.key) && (!S.noAiOnly || !r['AI岗位解读']);
+      vals.forEach(function(v){
+        if(!(v in counts)){ counts[v] = 0; order.push(v); }
+        if(ok) counts[v]++;
+      });
+    });
+    var all = {};
+    S.data.forEach(function(r){ fc.get(r).forEach(function(v){ all[v] = (all[v] || 0) + 1; }); });
+    var keys;
+    if(fc.key === 'intent') keys = STARRED.concat(['未标记', '不考虑']).concat(order.filter(function(k){ return STARRED.concat(['未标记', '不考虑']).indexOf(k) < 0; }));
+    else if(fc.key === 'urg') keys = ['三闪', '虚两闪', '两闪', '一闪', '已过截止'];
+    else if(fc.key === 'st') keys = ['未投递', '填写中', '进行中', '已拿Offer', '已结束'];
+    else keys = order.slice().sort(function(a, b){ return (all[b] || 0) - (all[a] || 0); });
+    if(fc.top){
+      var sel = f[fc.key];
+      keys = keys.filter(function(k, i){ return i < fc.top || sel.indexOf(k) >= 0; });
+    }
+    html += '<div class="fgroup"><h4>' + fc.label + (f[fc.key].length ? '<a data-clear="' + fc.key + '">清除</a>' : '') + '</h4><div class="chips">' +
+      keys.map(function(k){
+        var on = f[fc.key].indexOf(k) >= 0, c = counts[k] || 0;
+        return '<span class="chip' + (on ? ' on' : '') + (!c && !on ? ' zero' : '') + '" data-fk="' + fc.key + '" data-v="' + esc(k) + '">' + esc(fc.show ? fc.show(k) : k) + '<span class="c">' + c + '</span></span>';
+      }).join('') + '</div></div>';
+  });
+  $('#facetBox').innerHTML = html;
+
+  // 导入批次：按“哪天进的表”分（日志里第一次写入的时间），附上是哪个功能导进来的
+  var batches = {}, src = {};
+  S.data.forEach(function(r){
+    var b = r._imp || '未知';
+    batches[b] = (batches[b] || 0) + 1;
+    var w = String(r._imported_by || '').replace(/^AI-.*/, 'AI 脚本');
+    if(w){ src[b] = src[b] || {}; src[b][w] = (src[b][w] || 0) + 1; }
+  });
+  var bl = Object.keys(batches).sort().reverse();
+  $('#batch').innerHTML = '<option value="">全部批次</option>' + bl.map(function(b){
+    var top = src[b] ? Object.keys(src[b]).sort(function(x, y){ return src[b][y] - src[b][x]; })[0] : '';
+    return '<option value="' + esc(b) + '"' + (f.batch === b ? ' selected' : '') + '>' + esc(b === '未知' ? '进表日期不明' : b.slice(5).replace('-', '/') + ' 导入') + '（' + batches[b] + ' 条' + (top ? ' · ' + esc(top) : '') + '）</option>';
+  }).join('');
+  $('#q').value !== f.q && ($('#q').value = f.q);
+  $('#hideNo').checked = f.hideNo; $('#onlyAi').checked = f.onlyAi;
+  $('#sort').value = S.sort;
+}
+
+function currentRows(){
+  var rows = S.data.filter(function(r){ return passBase(r, null) && (!S.noAiOnly || !r['AI岗位解读']); });
+  return sortRows(rows);
+}
+
+function dlBadge(r){
+  var k = r._deadline_kind, d = r._days;
+  if(k === 'date'){
+    if(d < 0) return '<span class="dl past" title="' + esc(r['投递截止时间']) + '">已截止 ' + fmtMD(r._deadline) + '</span>';
+    var cls = d <= 3 ? 'urgent' : d <= 14 ? 'soon' : 'ok';
+    return '<span class="dl ' + cls + '" title="' + esc(r['投递截止时间']) + '">' + (d === 0 ? '今天截止' : '还剩 ' + d + ' 天') + '</span>';
+  }
+  if(r._dlcheck) return '<span class="dl check" title="原文：' + esc(r['投递截止时间'] || '没写') + '。发布' + (r._pubAge != null ? '于 ' + r._pubAge + ' 天前' : '日期不明') + '，可能已经结束，请打开原网页核对">截止待核对</span>';
+  if(k === 'asap') return '<span class="dl asap">尽快投递</span>';
+  return '<span class="dl unk">' + esc(String(r['投递截止时间'] || '截止未知').slice(0, 10)) + '</span>';
+}
+function stBadge(r){
+  var s = r['投递状态'] || '未投递';
+  return '<span class="st ' + r._sg + '">' + esc(s) + '</span>';
+}
+
+// 从“薪资预估”里取出最短的一段显示在卡片右上角；取不出来就不显示，完整内容在详情里
+function salaryHtml(r){
+  var s = String(r['薪资预估'] || ''), m = /\d+(?:\.\d+)?\s*(?:万|[Kk千])?\s*[-–—~～至到]\s*\d+(?:\.\d+)?\s*(?:万|[Kk千]|元)(?:\s*[\/每]\s*[月年])?|\d+(?:\.\d+)?\s*(?:万|[Kk千]|元)\s*[\/每]\s*[月年]/.exec(s);
+  if(!m) return '';
+  return '<span class="sal" title="' + esc(s) + '">' + (/估算|预估|约/.test(s) ? '<small>约</small>' : '') + esc(m[0].replace(/\s+/g, '')) + '</span>';
+}
+function jobHtml(r){
+  var live = r._sg === 'todo' || r._sg === 'filling', id = esc(r['岗位ID']), pos = String(r['投递岗位'] || r['可投递岗位'] || '').trim();
+  var place = String(r['工作地点'] || '未标明');
+  return '<article class="job' + (r['岗位ID'] === S.openId ? ' sel' : '') + (r['意向'] === '不考虑' ? ' dim' : '') + '" data-id="' + id + '">' +
+    '<div class="job-top"><label class="pick" title="勾选后可以批量标星、清退或让 AI 评估"><input type="checkbox" value="' + id + '"' + (window.TD_PICK && window.TD_PICK.has(r['岗位ID']) ? ' checked' : '') + ' aria-label="勾选 ' + esc(r['单位名称']) + '"></label>' +
+      '<div class="pos">' + esc(pos || '岗位见公告') + '</div>' + salaryHtml(r) + '</div>' +
+    '<div class="co"><b>' + esc(r['单位名称']) + '</b> <span>' + esc([r['单位性质'], r['行业']].filter(function(x){ return x && x !== '其他'; }).join(' · ')) + '</span></div>' +
+    '<div class="tags"><span class="tag">' + esc(place.length > 18 ? place.slice(0, 17) + '…' : place) + '</span><span class="tag cat">' + esc(r['岗位类别'] || '校招') + '</span>' +
+      r._dirs.slice(0, 3).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + (r['AI岗位解读'] ? '<span class="tag ai">AI 已解读</span>' : '') + '</div>' +
+    '<div class="job-foot">' + M.stars(r) + (live && r._urg.n ? M.flash(r) : '') + dlBadge(r) + (r._sg === 'todo' ? '' : stBadge(r)) + '<span class="upd">' +
+      (r._imp ? '<span class="' + (r._fresh ? 'imp fresh' : 'imp') + '" title="' + esc(r._imp + ' 进表' + (r._imported_by ? '，来自' + r._imported_by : '') + (r['更新日期'] ? '；发布于 ' + r['更新日期'] : '')) + '">' + (r._fresh ? '新 · ' : '') + esc(r._imp.slice(5).replace('-', '/')) + ' 导入</span>' : '') + '</span></div></article>';
+}
+
+function renderList(){
+  var rows = currentRows();
+  $('#count').innerHTML = '共 <b>' + rows.length + '</b> 条';
+  var af = [];
+  var f = S.f;
+  if(f.q) af.push(['q', '', '搜索：' + f.q]);
+  if(f.dl !== 'all') af.push(['dl', '', {open: '未截止', soon: '7天内截止', asap: '尽快投递', past: '已截止', check: '截止待核对'}[f.dl]]);
+  if(f.batch) af.push(['batch', '', '导入批次：' + f.batch]);
+  if(f.todo) af.push(['todo', '', '待筛选']);
+  if(f.fresh) af.push(['fresh', '', '新导入']);
+  if(S.noAiOnly) af.push(['noai', '', '还没AI解读']);
+  FACETS.forEach(function(fc){ f[fc.key].forEach(function(v){ af.push([fc.key, v, fc.show ? fc.show(v) : v]); }); });
+  $('#activef').innerHTML = af.map(function(a){ return '<span class="af" data-k="' + a[0] + '" data-v="' + esc(a[1]) + '" title="点一下去掉">' + esc(a[2]) + ' ×</span>'; }).join('');
+  if(!rows.length){
+    $('#jobs').innerHTML = S.data.length ? '<div class="empty">没有符合条件的岗位。<br><button class="btn small" id="emptyClear" style="margin-top:10px">清空筛选</button></div>'
+      : '<div class="empty">岗位库还是空的。<br>可以<a href="/finder">让 AI 去找岗位</a>，也可以把招聘公告<a href="/tools#recruit">贴进来识别</a>。</div>';
+    $('#moreBtn').classList.add('hidden');
+    return;
+  }
+  $('#jobs').innerHTML = rows.slice(0, S.shown).map(jobHtml).join('');
+  $('#moreBtn').classList.toggle('hidden', rows.length <= S.shown);
+  $('#moreBtn').textContent = '再显示 ' + Math.min(120, rows.length - S.shown) + ' 条（还有 ' + (rows.length - S.shown) + ' 条）';
+}
+
+function renderBoard(){
+  var today = S.today;
+  var up = S.data.filter(function(r){ return r['关键日期'] && r['关键日期'] >= today && r._sg !== 'closed'; })
+    .sort(function(a, b){ return a['关键日期'] < b['关键日期'] ? -1 : 1; }).slice(0, 12);
+  var soonDl = S.data.filter(function(r){ return r._star && (r._sg === 'todo' || r._sg === 'filling') && r._deadline_kind === 'date' && r._days >= 0 && r._days <= 14; })
+    .sort(function(a, b){ return a._days - b._days; });
+  var ag = '<h3>近期日程（关键日期）</h3>';
+  if(!up.length && !soonDl.length) ag += '<div class="hint">还没有。在岗位详情里填“关键日期”（比如笔试、面试时间），会显示在这里。</div>';
+  up.forEach(function(r){
+    var d = daysBetween(today, r['关键日期']);
+    ag += '<div class="item" data-id="' + esc(r['岗位ID']) + '"><span class="date">' + fmtMD(r['关键日期']) + ' ' + weekday(r['关键日期']) + '</span><span style="flex:1"><b>' + esc(r['单位名称']) + '</b> · ' + esc(r['投递岗位'] || r['可投递岗位']).slice(0, 40) + '</span>' + stBadge(r) + '<span class="upd">' + (d === 0 ? '今天' : d + ' 天后') + '</span></div>';
+  });
+  soonDl.forEach(function(r){
+    ag += '<div class="item" data-id="' + esc(r['岗位ID']) + '"><span class="date" style="color:var(--amber)">' + fmtMD(r._deadline) + ' 截止</span><span style="flex:1"><b>' + esc(r['单位名称']) + '</b> · 标了 ' + M.starText(r['意向']) + ' 但还没投完</span>' + stBadge(r) + '</div>';
+  });
+  $('#agenda').innerHTML = ag;
+
+  var cols = [{name: '有星标（未投递）', score: true, test: function(r){ return r._sg === 'todo' && r._star; }}];
+  (S.cfg.statuses || []).forEach(function(s){
+    if(s === '未投递') return;
+    cols.push({name: s, test: function(r){ return (r['投递状态'] || '') === s; }});
+  });
+  var known = S.cfg.statuses || [];
+  cols.push({name: '其他状态', test: function(r){ return r['投递状态'] && known.indexOf(r['投递状态']) < 0; }, hideEmpty: true});
+  $('#board').innerHTML = cols.map(function(c){
+    var rows = S.data.filter(c.test);
+    if(c.hideEmpty && !rows.length) return '';
+    rows.sort(function(a, b){ return (c.score ? b._score - a._score : 0) || (+b['更新戳'] || 0) - (+a['更新戳'] || 0); });
+    return '<div class="col"><h3>' + esc(c.name) + '<span>' + rows.length + '</span></h3>' + rows.map(function(r){
+      return '<div class="card" data-id="' + esc(r['岗位ID']) + '"><b>' + (r._star ? '<span class="star">' + M.starText(r['意向']) + '</span> ' : '') + esc(r['单位名称']) + '</b><div class="sub">' + esc(r['投递岗位'] || r['可投递岗位']) + '</div>' +
+        (r['关键日期'] ? '<div class="kd">关键日期 ' + fmtMD(r['关键日期']) + '</div>' : (r._deadline_kind === 'date' && r._days >= 0 && r._sg === 'todo' ? '<div class="kd" style="color:var(--amber)">' + fmtMD(r._deadline) + ' 截止</div>' : '')) + '</div>';
+    }).join('') + '</div>';
+  }).join('');
+}
+
+function setOnline(ok){ S.online = ok; renderSync(); }
+function renderSync(){
+  var el = $('#sync');
+  var st = S.status || {};
+  var cls = '', text = '';
+  if(!S.online){ cls = 'bad'; text = '连不上本地程序'; }
+  else if(st.pending_write){ cls = 'warn'; text = st.error === 'locked' ? '表格被 Excel/WPS 占用' : '有改动待写入表格'; }
+  else text = '已保存在本机';
+  el.innerHTML = '<span class="dot ' + cls + '"></span><span>' + esc(text) + '</span>';
+  el.title = st.data_file ? ('数据文件：' + st.data_file) : '';
+  var banners = [];
+  if(!S.online) banners.push(['bad', '连不上本地程序：启动它的终端窗口可能被关掉了。重新双击启动文件就好，你正在填的内容不会丢，启动后再点保存。']);
+  if(S.online && st.pending_write && st.error === 'locked') banners.push(['warn', '岗位表 jobs.xlsx 正在 Excel/WPS 里打开着，网页保存的内容已经记下来了，但暂时写不进表格。关掉 Excel/WPS 里的这张表后，点右上角“刷新”就会自动写进去。']);
+  else if(S.online && st.pending_write && /^read/.test(st.error || '')) banners.push(['warn', '表格文件暂时读不了，刚才保存的内容已经记下来了，能读的时候会自动写进表格。过一会儿点右上角“刷新”即可。']);
+  else if(S.online && st.pending_write && st.error) banners.push(['warn', '写入表格时出错：' + st.error + '（改动已经记下来，不会丢）']);
+  $('#banners').innerHTML = banners.map(function(b){ return '<div class="banner ' + b[0] + '">' + esc(b[1]) + '</div>'; }).join('');
+}
+function showBanner(kind, text){ $('#banners').innerHTML = '<div class="banner ' + kind + '">' + esc(text) + '</div>'; }
+
+// ============================================================ 详情抽屉
+function trackFrom(r){
+  var o = {};
+  ['意向', '投递状态', '投递岗位', '投递日期', '关键日期', '人工备注', '紧迫程度'].forEach(function(k){ o[k] = r[k] || ''; });
+  if(o['投递状态'] === '未投递') o['投递状态'] = '';
+  return o;
+}
+function sameTrack(a, b){ return ['意向', '投递状态', '投递岗位', '投递日期', '关键日期', '人工备注', '紧迫程度'].every(function(k){ return (a[k] || '') === (b[k] || ''); }); }
+
+function kvRow(k, v, raw){ return v ? '<div class="k">' + k + '</div><div class="v">' + (raw ? v : esc(v)) + '</div>' : ''; }
+
+// 屏幕够宽时详情放在右边一栏（左列表、右详情），窄屏或“我的投递”里从右侧滑出
+function wide(){ return window.innerWidth >= 1220; }
+function placeDrawer(){
+  var d = $('#drawerRoot'), host = wide() && S.view === 'lib' ? $('#detailCol') : document.body;
+  if(d.parentNode !== host) host.appendChild(d);
+}
+// 右栏始终占满到窗口底部，保存按钮才不会掉到屏幕外
+function fitDetail(){
+  var c = $('#detailCol'); if(!wide()) return;
+  c.style.height = Math.max(360, window.innerHeight - c.getBoundingClientRect().top - 16) + 'px';
+}
+function openDrawer(id, refreshOnly){
+  var r = S.byId[id]; if(!r) return;
+  var switching = S.openId !== id;
+  S.openId = id;
+  if(switching || !refreshOnly){ S.base = trackFrom(r); S.baseTs = +r['更新戳'] || 0; S.draft = trackFrom(r); S.dirty = false; }
+  else { S.base = trackFrom(r); S.baseTs = +r['更新戳'] || 0; if(!S.dirty) S.draft = trackFrom(r); }
+  var url = String(r['投递网址'] || '').trim();
+  var linkBtns = '';
+  if(isUrl(url)) linkBtns = '<a class="btn primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">打开投递网址 ↗</a><button class="btn" data-copy="' + esc(url) + '">复制网址</button>';
+  else if(url) linkBtns = '<button class="btn" data-copy="' + esc(url) + '">复制投递方式</button>';
+  linkBtns += '<button class="btn" data-editurl="' + esc(r['岗位ID']) + '" title="AI 识别出的网址有时是转载页（比如学校就业网），可以改成单位自己的投递入口">' + (url ? '修改网址' : '填写投递网址') + '</button>' +
+    '<a class="btn" href="/autofill?job=' + encodeURIComponent(r['岗位ID']) + '" title="用网申助手（AI）帮你填这个岗位的网申；开始填写时进度会自动改成“填写中”">网申助手填写</a>';
+  var dlText = r['投递截止时间'] || '';
+  if(r._deadline_kind === 'date') dlText += (r._days < 0 ? '（已截止）' : r._days === 0 ? '（今天截止）' : '（还剩 ' + r._days + ' 天）');
+  var ai = r['AI岗位解读'] ? '<div class="aibox">' + esc(r['AI岗位解读']) + '</div>' : '<div class="aibox none">还没有 AI 解读。在列表里勾选它，再点“AI 评估”，会读原网页补上岗位要求和薪资预估。</div>';
+  var aiKv = '<div class="kv" style="margin-top:10px">' + kvRow('任职要求', r['任职要求']) +
+    (r['薪资预估'] ? '<div class="k">薪资预估</div><div class="v"><span class="salary">' + esc(r['薪资预估']) + '</span><small style="color:var(--muted)">（AI 估算，仅供参考）</small></div>' : '') +
+    kvRow('AI 标签', r['AI标签']) + kvRow('链接状态', r['链接状态']) + kvRow('解读时间', r['AI解读时间']) + '</div>';
+
+  var st = S.cfg.statuses || [];
+  var intents = [''].concat(S.cfg.intents || []);
+  var d = S.draft;
+  var html = '<div class="scrim" id="scrim"></div><div class="drawer" role="dialog" aria-label="岗位详情">' +
+    '<div class="dh"><div class="t"><h2>' + esc(r['单位名称']) + '</h2><div class="p">' + esc(r['可投递岗位']) + '</div>' +
+    '<div class="tags" style="margin-top:8px"><span class="tag">' + esc(r['单位性质'] || '') + '</span><span class="tag">' + esc(r['行业'] || '') + '</span><span class="tag cat">' + esc(r['岗位类别'] || '') + '</span>' + r._dirs.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+    '<div class="ids">' + esc(r['岗位ID']) + ' · ' + esc(r['更新日期'] || '') + ' 更新</div></div><button class="x" id="closeD" title="关闭（Esc）">×</button></div>' +
+    '<div class="db">' +
+      '<div class="linkrow">' + linkBtns + '<button class="btn" data-archone="' + esc(r['岗位ID']) + '" title="移到“已清退”：岗位库里不再显示，可以随时恢复">移到已清退</button></div>' +
+      '<div class="sec"><h3>岗位信息</h3><div class="kv">' + kvRow('工作地点', r['工作地点']) + kvRow('投递截止', dlText) + kvRow('备注', r['备注'] && r['备注'] !== '/' ? r['备注'] : '') + kvRow('投递网址', url) + '</div></div>' +
+      '<div class="sec"><h3>AI 解读</h3>' + ai + aiKv + '</div>' +
+      '<div class="sec form" id="trackForm"><h3>投递进度</h3>' +
+        '<label class="l">星标（三星最想投）</label><div class="opts" data-field="意向">' + intents.map(function(v){ return '<button type="button" class="opt' + ((d['意向'] || '') === v ? ' on' : '') + '" data-v="' + esc(v) + '" title="' + esc(v) + '">' + esc(M.starText(v)) + '</button>'; }).join('') + '</div>' +
+        '<label class="l">紧迫程度 <span class="hint">现在：' + M.urgText(r._urg) + '（' + esc(r._urg.why) + '）</span></label><div class="opts" data-field="紧迫程度">' + [['', '自动'], ['三闪', '三闪'], ['两闪', '两闪'], ['一闪', '一闪']].map(function(x){ return '<button type="button" class="opt' + ((d['紧迫程度'] || '') === x[0] ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<button type="button" class="btn small" data-tkedit="' + esc(r['岗位ID']) + '">核对截止时间</button></div>' +
+        '<label class="l">投递状态</label><div class="opts" data-field="投递状态">' + st.map(function(v){ var val = v === '未投递' ? '' : v; return '<button type="button" class="opt' + ((d['投递状态'] || '') === val ? ' on' : '') + '" data-v="' + esc(val) + '">' + esc(v) + '</button>'; }).join('') + '</div>' +
+        '<label class="l">实际投的岗位</label><input type="text" data-field="投递岗位" value="' + esc(d['投递岗位']) + '" placeholder="比如：产品经理（上海）">' +
+        '<div class="row2"><div><label class="l">投递日期</label><input type="date" data-field="投递日期" value="' + esc(d['投递日期']) + '"><div class="hint">状态改成“已填完”及以后会自动填今天</div></div>' +
+        '<div><label class="l">关键日期（笔试/面试等）</label><input type="date" data-field="关键日期" value="' + esc(d['关键日期']) + '"><div class="hint">会显示在“我的投递”的日程里</div></div></div>' +
+        '<label class="l">备注</label><textarea data-field="人工备注" placeholder="账号用的哪个邮箱、笔试范围、面试官说了什么……">' + esc(d['人工备注']) + '</textarea>' +
+        '<div class="lastupd" id="lastUpd">' + (r['最后更新'] ? '最后更新：' + esc(r['最后更新']) + (r['更新人'] ? ' · ' + esc(r['更新人']) : '') : '还没有投递记录') + '</div>' +
+      '</div>' +
+      '<div class="sec"><h3>修改记录</h3><div class="hist" id="hist"><span class="hint">加载中…</span></div></div>' +
+    '</div>' +
+    '<div class="savebar"><span class="msg" id="saveMsg"></span><button class="btn" id="undoBtn">撤销修改</button><button class="btn primary" id="saveBtn">保存</button></div>' +
+    '</div>';
+  var keepScroll = refreshOnly && $('.db') ? $('.db').scrollTop : 0;
+  placeDrawer(); fitDetail(); $('#drawerRoot').innerHTML = html;
+  if(keepScroll) $('.db').scrollTop = keepScroll;
+  updateSaveBar();
+  loadHistory(id);
+  $$('.job').forEach(function(el){ el.classList.toggle('sel', el.getAttribute('data-id') === id); });
+}
+
+// 手动修改投递网址：写进“投递网址”列并留修改记录，不碰投递进度
+function editUrl(id){
+  var r = S.byId[id]; if(!r) return;
+  var old = String(r['投递网址'] || '');
+  return modal({title: '修改投递网址', text: 'AI 识别出来的网址有时是转载页。可以改成单位自己的投递入口；邮箱投递可以直接填邮箱。留空表示清除。',
+    input: old, placeholder: 'https://…', buttons: [{label: '取消', value: null}, {label: '保存', value: 'save', primary: true}]})
+  .then(function(res){
+    if(res.value !== 'save') return;
+    var url = (res.input || '').replace(/\s+/g, '');
+    if(url === old.trim()){ toast('没有改动'); return; }
+    return apiTool('/api/library/set-url', {id: id, url: url, old: old}).then(function(j){
+      var cur = S.byId[id];
+      if(cur){ cur['投递网址'] = j.url; if(j.record && j.record['数据戳']) cur['数据戳'] = j.record['数据戳']; }
+      toast(j.changed ? '投递网址已更新' : '没有改动');
+      api('/api/version').then(function(v){ if(v.signature){ S.sig = v.signature; S.status = v.status; renderSync(); } });
+      if(S.openId === id) openDrawer(id, true);
+    }).catch(function(e){ toast('没改成：' + e.message, 'bad', 6000); });
+  });
+}
+
+function updateSaveBar(){
+  var dirty = !sameTrack(S.draft || {}, S.base || {});
+  S.dirty = dirty;
+  var m = $('#saveMsg'); if(!m) return;
+  m.textContent = dirty ? '有修改还没保存' : '已是最新';
+  m.className = 'msg' + (dirty ? ' dirty' : '');
+  $('#saveBtn').disabled = !dirty;
+  $('#undoBtn').classList.toggle('hidden', !dirty);
+}
+
+function loadHistory(id){
+  api('/api/history?id=' + encodeURIComponent(id)).then(function(j){
+    if(S.openId !== id) return;
+    var items = (j.items || []).slice().reverse();
+    var el = $('#hist'); if(!el) return;
+    if(!items.length){ el.innerHTML = '<span class="hint">还没有记录</span>'; return; }
+    el.innerHTML = items.slice(0, 30).map(function(e){
+      var f = e.fields || {}, what;
+      if(e.kind === 'track'){
+        var bits = [];
+        bits.push(f['投递状态'] || '未投递');
+        if(f['意向']) bits.push('星标：' + M.starText(f['意向']));
+        if(f['紧迫程度']) bits.push('紧迫：' + f['紧迫程度']);
+        if(f['关键日期']) bits.push('关键日期 ' + f['关键日期']);
+        if(f['人工备注']) bits.push('备注：' + String(f['人工备注']).slice(0, 40) + (String(f['人工备注']).length > 40 ? '…' : ''));
+        what = (e.who ? esc(e.who) + '：' : '') + esc(bits.join('；'));
+      } else if(e.kind === 'archive'){
+        what = (e.who ? esc(e.who) + '：' : '') + (f.archived ? '移到已清退' + (f.reason ? '（' + esc(f.reason) + '）' : '') : '从已清退恢复到岗位库');
+      } else {
+        what = esc(e.who || 'AI') + '：更新了岗位信息' + (f['AI岗位解读'] ? '（含 AI 解读）' : '');
+      }
+      return '<div class="h"><span class="when">' + esc(e.time || '') + '</span><span>' + what + '</span></div>';
+    }).join('');
+  }).catch(function(){});
+}
+
+function closeDrawer(force){
+  if(!force && S.dirty){
+    return modal({title: '有修改还没保存', text: '这个岗位的投递进度改了还没保存，要怎么办？', buttons: [
+      {label: '取消', value: 'cancel'}, {label: '不保存，关掉', value: 'drop'}, {label: '保存', value: 'save', primary: true}]})
+    .then(function(res){
+      if(res.value === 'drop') closeDrawer(true);
+      else if(res.value === 'save') save().then(function(ok){ if(ok) closeDrawer(true); });
+    });
+  }
+  S.openId = null; S.dirty = false; $('#drawerRoot').innerHTML = '';
+  $$('.job.sel').forEach(function(el){ el.classList.remove('sel'); });
+  return Promise.resolve();
+}
+
+function save(force){
+  var id = S.openId; if(!id) return Promise.resolve(false);
+  var btn = $('#saveBtn'); if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
+  return api('/api/jobs/' + encodeURIComponent(id), {method: 'POST', body: {fields: S.draft, base_ts: S.baseTs, force: !!force}})
+  .then(function(j){
+    if(btn) btn.textContent = '保存';
+    if(j.__status === 200 && j.ok){
+      var rec = derive(j.record, S.byId[id] ? S.byId[id]._idx : 0);
+      rec._deadline_kind = S.byId[id]._deadline_kind; rec._deadline = S.byId[id]._deadline; derive(rec, rec._idx);
+      var i = S.data.indexOf(S.byId[id]); if(i >= 0) S.data[i] = rec; S.byId[id] = rec;
+      S.dirty = false;
+      if(j.written === false && j.warning === 'locked') toast('已记下，但表格正被 Excel/WPS 打开，关掉后点“刷新”会写进表格', 'warn', 5000);
+      else if(j.written === false) toast('已记下，表格暂时写不进去，稍后会自动写入', 'warn', 5000);
+      else toast('已保存到表格');
+      api('/api/version').then(function(v){ if(v.signature){ S.sig = v.signature; S.status = v.status; renderSync(); } });
+      renderStats(); renderFilters(); renderList(); renderBoard();
+      if(S.openId === id) openDrawer(id, true);
+      return true;
+    }
+    if(j.__status === 409){
+      var r = j.record || {};
+      return modal({title: '这条刚在别处改过', text: '可能是你在另一个标签页或表格里改的。\n那边的状态：' + (r['投递状态'] || '未投递') + (r['人工备注'] ? '\n那边的备注：' + String(r['人工备注']).slice(0, 80) : '') + '\n\n要用你现在填的内容覆盖吗？',
+        buttons: [{label: '看那边的（放弃我的修改）', value: 'theirs'}, {label: '用现在填的覆盖', value: 'mine', primary: true}]})
+      .then(function(res){
+        if(res.value === 'mine') return save(true);
+        if(res.value === 'theirs'){ S.dirty = false; return loadData(true).then(function(){ if(S.byId[id]) openDrawer(id); return false; }); }
+        updateSaveBar(); return false;
+      });
+    }
+    toast('保存失败：' + (j.message || ('错误 ' + j.__status)), 'bad', 6000);
+    updateSaveBar();
+    return false;
+  }).catch(function(){
+    if(btn) btn.textContent = '保存';
+    setOnline(false);
+    toast('保存失败：连不上本地程序。重新双击启动文件后再点保存（你填的内容还在）', 'bad', 7000);
+    updateSaveBar();
+    return false;
+  });
+}
+
+// ============================================================ 已清退 / 按规则整理
+// 清退 = 移到表格的“已清退”页：岗位库和统计里不再显示，数据和修改记录都在，可以恢复（不删任何东西）。
+var A = {open: false, tab: 'list', q: '', sel: {}, plan: null, planSel: {}, form: null};
+function apiTool(path, body){ return window.TD.post(path, body); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function archDefaultForm(){
+  var d = new Date((S.today || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+  d.setDate(1); d.setMonth(d.getMonth() - 3);
+  return {before: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-01', salary: '', dirs: lsGet('td_keep_dirs', []), rules: {old: false, lowpay: false, expired: true, stale: true, offdir: false, lowmatch: false}};
+}
+function openArchive(tab){
+  var go = function(){ A.open = true; if(tab) A.tab = tab; renderArchive(); };
+  if(S.openId){ return closeDrawer().then(function(){ if(!S.openId) go(); }); }
+  go();
+}
+function closeArchive(){ A.open = false; $('#archRoot').innerHTML = ''; }
+function archFiltered(){
+  var q = A.q.toLowerCase();
+  return (S.archived || []).filter(function(r){
+    if(!q) return true;
+    var a = r._archive || {};
+    return [r['岗位ID'], r['单位名称'], r['可投递岗位'], r['工作地点'], a.reason, a.who].join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+}
+function archRowsHtml(){
+  var rows = archFiltered();
+  if(!(S.archived || []).length) return '<div class="hint" style="padding:18px 0">还没有清退过的岗位。可以在“按规则整理”里找出可清退的，或在岗位详情里点“移到已清退”。</div>';
+  if(!rows.length) return '<div class="hint" style="padding:18px 0">没有符合搜索的。</div>';
+  return rows.slice(0, 400).map(function(r){
+    var a = r._archive || {}, id = r['岗位ID'];
+    return '<div class="arow"><input type="checkbox" data-asel="' + esc(id) + '"' + (A.sel[id] ? ' checked' : '') + ' aria-label="选择 ' + esc(r['单位名称']) + '">' +
+      '<div class="t"><b>' + esc(r['单位名称']) + '</b> · ' + esc(String(r['可投递岗位'] || '').slice(0, 42)) +
+      '<div class="why">' + esc(id) + ' · ' + esc(a.reason || '（没写原因）') + ' · ' + esc(a.time || '') + (a.who ? ' · ' + esc(a.who) : '') + '</div></div>' +
+      '<button class="btn small" data-arestore="' + esc(id) + '">恢复</button></div>';
+  }).join('') + (rows.length > 400 ? '<div class="hint">只显示前 400 条，可以用上面的搜索缩小范围。</div>' : '');
+}
+function archPlanHtml(){
+  var f = A.form || (A.form = archDefaultForm());
+  var h = '<p class="hint" style="margin:0 0 8px">按下面的规则找出可以清退的岗位，先列出来给你看，勾选确认后才会清退。</p>' +
+    '<div class="aform"><label>“发布较早”：更新日期早于<input type="date" id="apBefore" value="' + esc(f.before) + '"></label>' +
+    '<label>“薪资偏低”：月薪低于（元）<input type="number" id="apSalary" min="1000" max="200000" step="500" placeholder="你的门槛，例如 8000" value="' + esc(f.salary) + '"></label></div>' +
+    '<div class="arules"><label><input type="checkbox" data-arule="old"' + (f.rules.old ? ' checked' : '') + '> 发布较早（有投递记录的保留）</label>' +
+    '<label><input type="checkbox" data-arule="lowpay"' + (f.rules.lowpay ? ' checked' : '') + '> 没操作过且薪资偏低（没披露薪资的不算）</label>' +
+    '<label><input type="checkbox" data-arule="expired"' + (f.rules.expired ? ' checked' : '') + '> 没操作过且已过截止日期</label>' +
+    '<label><input type="checkbox" data-arule="stale"' + (f.rules.stale ? ' checked' : '') + '> 没操作过、发布超过 60 天、截止时间只写“尽快投递”或没写（多半已结束；进表不到 7 天的保留）</label>' +
+    '<label><input type="checkbox" data-arule="offdir"' + (f.rules.offdir ? ' checked' : '') + '> 没操作过且方向不对口（在下面选出你要保留的方向；“详见公告”的保留）</label>' +
+    (f.rules.offdir ? '<div class="adirs">' + dirList().map(function(d){ return '<button type="button" class="chip' + (f.dirs.indexOf(d) >= 0 ? ' on' : '') + '" data-adir="' + esc(d) + '" aria-pressed="' + (f.dirs.indexOf(d) >= 0) + '">' + esc(d) + '</button>'; }).join('') + '</div>' : '') +
+    '<label><input type="checkbox" data-arule="lowmatch"' + (f.rules.lowmatch ? ' checked' : '') + '> 没操作过且 AI 匹配度低于 50（没评估过的不算）</label></div>' +
+    '<button class="btn" id="apFind">找出可清退的岗位</button>';
+  if(A.plan){
+    var p = A.plan, s = p.summary, n = 0;
+    p.items.forEach(function(it){ if(A.planSel[it.id]) n++; });
+    h += '<div class="asum">岗位库 ' + s.total_active + ' 条，按规则可清退 <b>' + s.count + '</b> 条（发布较早 ' + s.by_rule.old + ' · 薪资偏低 ' + s.by_rule.lowpay + ' · 已截止 ' + s.by_rule.expired + ' · 发布已久 ' + (s.by_rule.stale || 0) + ' · 方向不对口 ' + (s.by_rule.offdir || 0) + ' · AI匹配度低 ' + (s.by_rule.lowmatch || 0) + '，一条可能同时符合几条）。清退后待筛选约剩 <b>' + (s.remaining_todo != null ? s.remaining_todo : '?') + '</b> 条。“没操作过”指意向、状态、日期、备注都是空的。想留下的取消勾选即可。</div>' +
+      (p.items.length ? '<label class="check" style="margin:2px 0 6px"><input type="checkbox" id="apAll"' + (n === p.items.length ? ' checked' : '') + '> 全选（' + p.items.length + ' 条）</label>' : '<div class="hint">没有符合规则的岗位。</div>') +
+      p.items.map(function(it){
+        return '<div class="arow"><input type="checkbox" data-psel="' + esc(it.id) + '"' + (A.planSel[it.id] ? ' checked' : '') + ' aria-label="选择 ' + esc(it['单位名称']) + '">' +
+          '<div class="t"><b>' + esc(it['单位名称']) + '</b> · ' + esc(String(it['可投递岗位'] || '').slice(0, 42)) + '<div class="why">' + esc(it.id) + ' · ' + esc(it.reason) + '</div></div><span></span></div>';
+      }).join('');
+  }
+  return h;
+}
+function dirList(){   // 表里出现过的岗位方向，多的在前
+  var n = {}; S.data.forEach(function(r){ r._dirs.forEach(function(d){ if(d !== '其他') n[d] = (n[d] || 0) + 1; }); });
+  return Object.keys(n).sort(function(a, b){ return n[b] - n[a]; });
+}
+function renderArchive(){
+  if(!A.open) return;
+  var q = $('#archQ'), focused = q && document.activeElement === q, caret = q ? q.selectionStart : 0;
+  var keep = $('#archRoot .db') ? $('#archRoot .db').scrollTop : 0;
+  var list = S.archived || [];
+  $('#archRoot').innerHTML = '<div class="scrim" id="archScrim"></div><div class="drawer arch" role="dialog" aria-label="整理岗位表">' +
+    '<div class="dh"><div class="t"><h2>整理岗位表</h2><div class="p">清退的岗位只是移到表格里的“已清退”页：岗位库和统计里不再显示，数据和修改记录都在，随时可以恢复。</div></div><button class="x" id="archClose" title="关闭（Esc）">×</button></div>' +
+    '<div class="db"><div class="arch-tabs"><button data-atab="list" class="' + (A.tab === 'list' ? 'on' : '') + '">已清退（' + list.length + '）</button><button data-atab="plan" class="' + (A.tab === 'plan' ? 'on' : '') + '">按规则整理</button></div>' +
+    (A.tab === 'list'
+      ? (list.length ? '<div class="search" style="margin-bottom:6px"><input id="archQ" type="text" placeholder="搜单位、岗位、清退原因…" value="' + esc(A.q) + '" autocomplete="off" style="padding-left:12px"></div><label class="check" style="margin:2px 0 6px"><input type="checkbox" id="archAll"> 全选当前列表</label>' : '') + '<div id="archRows">' + archRowsHtml() + '</div>'
+      : archPlanHtml()) + '</div>' +
+    '<div class="savebar"><span class="msg" id="archMsg"></span>' + (A.tab === 'list' ? '<button class="btn primary" id="archRestore">恢复选中的</button>' : '<button class="btn primary" id="archApply">清退选中的</button>') + '</div></div>';
+  if(keep) $('#archRoot .db').scrollTop = keep;
+  var q2 = $('#archQ'); if(q2 && focused){ q2.focus(); try { q2.setSelectionRange(caret, caret); } catch(e){} }
+  updateArchBar();
+}
+function updateArchBar(){
+  var m = $('#archMsg'); if(!m) return;
+  var n = 0, k;
+  if(A.tab === 'list'){
+    for(k in A.sel) if(A.sel[k]) n++;
+    m.textContent = n ? '已选 ' + n + ' 条' : '勾选后可以批量恢复';
+    $('#archRestore').disabled = !n;
+  } else {
+    for(k in A.planSel) if(A.planSel[k]) n++;
+    m.textContent = A.plan ? (n ? '已选 ' + n + ' 条' : '没有勾选') : '先点“找出可清退的岗位”';
+    $('#archApply').disabled = !n;
+  }
+}
+function archRestore(ids){
+  if(!ids.length) return;
+  apiTool('/api/archive/restore', {ids: ids}).then(function(j){
+    ids.forEach(function(id){ delete A.sel[id]; });
+    toast(j.done.length ? '已恢复 ' + j.done.length + ' 条到岗位库' + (j.written === false ? '（表格正被占用，关掉 Excel/WPS 后会自动写入）' : '') : '没有需要恢复的', j.written === false ? 'warn' : '', 4000);
+    return loadData(true);
+  }).catch(function(e){ toast('恢复失败：' + e.message, 'bad', 6000); });
+}
+function archApplyItems(items, done){
+  return apiTool('/api/archive/apply', {items: items}).then(function(j){
+    toast('已清退 ' + j.done.length + ' 条，可以在“已清退”里恢复' + (j.written === false ? '（表格正被占用，关掉 Excel/WPS 后会自动写入）' : ''), j.written === false ? 'warn' : '', 4500);
+    if(done) done(j);
+    return loadData(true);
+  }).catch(function(e){ toast('清退失败：' + e.message, 'bad', 6000); });
+}
+function archFind(){
+  var f = A.form, rules = Object.keys(f.rules).filter(function(k){ return f.rules[k]; });
+  if(!rules.length){ toast('请至少选一条规则', 'warn'); return; }
+  if(f.rules.lowpay && !f.salary){ toast('勾了“薪资偏低”，请先填你的月薪门槛', 'warn', 4000); return; }
+  if(f.rules.offdir && !f.dirs.length){ toast('勾了“方向不对口”，请先选你要保留的方向', 'warn', 4000); return; }
+  var b = $('#apFind'); if(b){ b.disabled = true; b.textContent = '正在查找…'; }
+  apiTool('/api/archive/plan', {before: f.before, salary: f.salary, rules: rules, keep_dirs: f.dirs}).then(function(j){
+    A.plan = j; A.planSel = {};
+    j.items.forEach(function(it){ A.planSel[it.id] = true; });
+    renderArchive();
+  }).catch(function(e){ toast(e.message, 'bad', 6000); if(b){ b.disabled = false; b.textContent = '找出可清退的岗位'; } });
+}
+function archClick(e, t){
+  if(t.id === 'archClose' || t.id === 'archScrim') return closeArchive();
+  var ad = t.closest('[data-adir]');
+  if(ad){ var dv = ad.getAttribute('data-adir'), di = A.form.dirs.indexOf(dv); if(di >= 0) A.form.dirs.splice(di, 1); else A.form.dirs.push(dv); lsSet('td_keep_dirs', A.form.dirs); A.plan = null; return renderArchive(); }
+  var tb = t.closest('[data-atab]'); if(tb){ A.tab = tb.getAttribute('data-atab'); return renderArchive(); }
+  var rs = t.closest('[data-arestore]'); if(rs) return archRestore([rs.getAttribute('data-arestore')]);
+  if(t.id === 'archRestore'){ return archRestore(Object.keys(A.sel).filter(function(k){ return A.sel[k]; })); }
+  if(t.id === 'apFind') return archFind();
+  if(t.id === 'archApply'){
+    var items = (A.plan ? A.plan.items : []).filter(function(it){ return A.planSel[it.id]; }).map(function(it){ return {id: it.id, reason: it.reason}; });
+    if(!items.length) return;
+    return modal({title: '清退选中的 ' + items.length + ' 条？', text: '它们会移到表格的“已清退”页，岗位库和统计里不再显示。数据和修改记录都保留，随时可以在“已清退”里恢复。', buttons: [
+      {label: '取消', value: 'no'}, {label: '确认清退', value: 'yes', primary: true}]})
+    .then(function(res){
+      if(res.value !== 'yes') return;
+      archApplyItems(items, function(){ A.plan = null; A.planSel = {}; A.tab = 'list'; });
+    });
+  }
+}
+function archChange(t){
+  var id = t.getAttribute('data-asel');
+  if(id){ A.sel[id] = t.checked; return updateArchBar(); }
+  id = t.getAttribute('data-psel');
+  if(id){ A.planSel[id] = t.checked; var all = $('#apAll'); if(all) all.checked = A.plan.items.every(function(it){ return A.planSel[it.id]; }); return updateArchBar(); }
+  if(t.id === 'archAll'){ archFiltered().forEach(function(r){ A.sel[r['岗位ID']] = t.checked; }); $('#archRows').innerHTML = archRowsHtml(); return updateArchBar(); }
+  if(t.id === 'apAll'){ A.plan.items.forEach(function(it){ A.planSel[it.id] = t.checked; }); $$('[data-psel]').forEach(function(c){ c.checked = t.checked; }); return updateArchBar(); }
+  var rule = t.getAttribute('data-arule'); if(rule){ A.form.rules[rule] = t.checked; A.plan = null; return renderArchive(); }
+  if(t.id === 'apBefore'){ A.form.before = t.value; A.plan = null; return renderArchive(); }
+  if(t.id === 'apSalary'){ A.form.salary = +t.value || ''; A.plan = null; return renderArchive(); }
+}
+function archInput(t){
+  if(t.id === 'archQ'){ A.q = t.value.trim(); $('#archRows').innerHTML = archRowsHtml(); var all = $('#archAll'); if(all) all.checked = false; }
+}
+function archiveOne(id){
+  var r = S.byId[id]; if(!r) return;
+  if(S.dirty){ toast('这条还有没保存的修改，请先保存或撤销', 'warn', 4000); return; }
+  var ops = ['意向', '投递状态', '投递岗位', '投递日期', '关键日期', '人工备注', '紧迫程度'].some(function(k){ return r[k]; });
+  modal({title: '移到“已清退”？', text: (ops ? '这条有投递记录（' + (r['投递状态'] || r['意向'] || '有备注') + '）。' : '') + '清退后岗位库和统计里不再显示，数据和修改记录都保留，随时可以在“整理 / 已清退”里恢复。',
+    input: '', placeholder: '清退原因（可不填）', buttons: [{label: '取消', value: 'no'}, {label: '移到已清退', value: 'yes', primary: true}]})
+  .then(function(res){
+    if(res.value !== 'yes') return;
+    archApplyItems([{id: id, reason: res.input || '手动清退'}], function(){ closeDrawer(true); });
+  });
+}
+
+// ============================================================ 事件
+function switchView(v){
+  S.view = v;
+  $$('.tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-view') === v); });
+  $('#viewLib').classList.toggle('hidden', v !== 'lib');
+  $('#viewBoard').classList.toggle('hidden', v !== 'board');
+  lsSet('td_view', v);
+  if(S.openId && !S.dirty){ if(v === 'lib' && wide()) openDrawer(S.openId, true); else closeDrawer(true); } else placeDrawer();
+}
+function clearFilters(silent){
+  S.f = {q: '', dl: 'all', batch: '', todo: false, fresh: false, hideNo: true, onlyAi: false, unit: [], cat: [], dir: [], ind: [], city: [], intent: [], urg: [], st: []};
+  S.noAiOnly = false; S.shown = 120; S.sort = 'smart';
+  if(!silent){ saveFilters(); renderFilters(); renderList(); }
+}
+function saveFilters(){ lsSet('td_filters', S.f); lsSet('td_sort2', S.sort); }
+function refilter(){ S.shown = 120; saveFilters(); renderFilters(); renderList(); }
+
+function bind(){
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t.closest('#archRoot')) return archClick(e, t);
+    var gs = t.closest('[data-tkstar]');
+    if(gs){
+      var gr = S.byId[gs.getAttribute('data-tkid')]; if(!gr) return;
+      if(S.dirty && S.openId === gr['岗位ID']) return toast('先保存右边正在改的内容', 'warn');
+      return M.setStar(gr, +gs.getAttribute('data-tkstar')).then(function(){ return loadData(true); }).catch(function(err){ toast('没标上：' + err.message, 'bad', 5000); });
+    }
+    var ge = t.closest('[data-tkedit]');
+    if(ge){
+      var er = S.byId[ge.getAttribute('data-tkedit')]; if(!er) return;
+      if(S.dirty && S.openId === er['岗位ID']) return toast('先保存右边正在改的内容', 'warn');
+      return M.edit(ge, er, function(){ toast('已保存'); loadData(true); });
+    }
+    var ab = t.closest('[data-arch]'); if(ab) return openArchive(ab.getAttribute('data-arch'));
+    var ao = t.closest('[data-archone]'); if(ao) return archiveOne(ao.getAttribute('data-archone'));
+    var eu = t.closest('[data-editurl]'); if(eu) return editUrl(eu.getAttribute('data-editurl'));
+    var chip = t.closest('.chip');
+    if(chip){
+      var k = chip.getAttribute('data-fk'), v = chip.getAttribute('data-v'), arr = S.f[k], i = arr.indexOf(v);
+      if(i >= 0) arr.splice(i, 1); else arr.push(v);
+      return refilter();
+    }
+    var clr = t.closest('[data-clear]'); if(clr){ S.f[clr.getAttribute('data-clear')] = []; return refilter(); }
+    var dlb = t.closest('[data-dl]'); if(dlb){ S.f.dl = dlb.getAttribute('data-dl'); if(S.f.dl === 'soon') S.sort = 'deadline'; return refilter(); }
+    var pre = t.closest('.preset, .stat'); if(pre){ var p = pre.getAttribute('data-p'); if(p === 'all'){ clearFilters(); switchView('lib'); } else applyPreset(p); return; }
+    var af = t.closest('.af');
+    if(af){
+      var ak = af.getAttribute('data-k'), av = af.getAttribute('data-v');
+      if(ak === 'q') S.f.q = ''; else if(ak === 'dl') S.f.dl = 'all'; else if(ak === 'batch') S.f.batch = ''; else if(ak === 'noai') S.noAiOnly = false;
+      else if(ak === 'todo' || ak === 'fresh') S.f[ak] = false;
+      else { var ix = S.f[ak].indexOf(av); if(ix >= 0) S.f[ak].splice(ix, 1); }
+      return refilter();
+    }
+    if(t.id === 'emptyClear' || t.id === 'clearBtn') return clearFilters();
+    if(t.id === 'moreBtn'){ S.shown += 120; return renderList(); }
+    if(t.id === 'fBtn'){ $('#filters').classList.toggle('open'); return; }
+    var tab = t.closest('.tab'); if(tab) return switchView(tab.getAttribute('data-view'));
+    if(t.closest('.pick')) return;
+    var job = t.closest('.job, .card, .agenda .item');
+    if(job && !t.closest('a')){
+      var id = job.getAttribute('data-id');
+      if(S.openId && S.openId !== id && S.dirty){
+        return closeDrawer().then(function(){ if(!S.openId) openDrawer(id); });
+      }
+      return openDrawer(id);
+    }
+    if(t.id === 'closeD' || t.id === 'scrim') return closeDrawer();
+    var opt = t.closest('.opt');
+    if(opt){
+      var field = opt.parentNode.getAttribute('data-field');
+      S.draft[field] = opt.getAttribute('data-v');
+      $$('.opt', opt.parentNode).forEach(function(o){ o.classList.toggle('on', o === opt); });
+      if(field === '投递状态' && (S.cfg.submitted_statuses || []).indexOf(S.draft['投递状态']) >= 0 && !S.draft['投递日期']){
+        S.draft['投递日期'] = S.today; var di = $('input[data-field="投递日期"]'); if(di) di.value = S.today;
+      }
+      return updateSaveBar();
+    }
+    if(t.id === 'saveBtn') return save();
+    if(t.id === 'undoBtn'){ S.draft = trackFrom(S.byId[S.openId]); S.dirty = false; return openDrawer(S.openId, false); }
+    var cp = t.closest('[data-copy]');
+    if(cp){
+      var text = cp.getAttribute('data-copy');
+      var ok = function(){ toast('已复制'); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function(){ fallbackCopy(text); ok(); });
+      else { fallbackCopy(text); ok(); }
+      return;
+    }
+    if(t.id === 'reloadBtn'){
+      return api('/api/sync', {method: 'POST'}).catch(function(){}).then(function(){ return loadData(true); }).then(function(){ toast('已重新读取表格'); });
+    }
+  });
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(t.closest && t.closest('#archRoot')) return archInput(t);
+    if(t.id === 'q'){ S.f.q = t.value.trim(); clearTimeout(bind._qt); bind._qt = setTimeout(function(){ S.shown = 120; saveFilters(); renderFilters(); renderList(); }, 180); return; }
+    var field = t.getAttribute && t.getAttribute('data-field');
+    if(field && S.draft){ S.draft[field] = t.value; updateSaveBar(); }
+  });
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t.closest && t.closest('#archRoot')) return archChange(t);
+    if(t.id === 'batch'){ S.f.batch = t.value; return refilter(); }
+    if(t.id === 'hideNo'){ S.f.hideNo = t.checked; return refilter(); }
+    if(t.id === 'onlyAi'){ S.f.onlyAi = t.checked; return refilter(); }
+    if(t.id === 'sort'){ S.sort = t.value; saveFilters(); return renderList(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if($('.modal-bg')) return;
+    if(e.key === 'Escape' && S.openId){ closeDrawer(); }
+    else if(e.key === 'Escape' && A.open){ closeArchive(); }
+    if(e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){ e.preventDefault(); $('#q').focus(); }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && S.openId){ e.preventDefault(); if(S.dirty) save(); }
+  });
+  window.addEventListener('beforeunload', function(e){ if(S.dirty){ e.preventDefault(); e.returnValue = ''; } });
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e){} ta.remove();
+}
+
+function poll(){
+  api('/api/version').then(function(j){
+    var wasOffline = !S.online;
+    setOnline(true);
+    if(j.status){ S.status = j.status; renderSync(); }
+    if(j.signature && j.signature !== S.sig){
+      if(S.dirty){
+        showBanner('info', '岗位表刚有新的改动。你这条还没保存，保存后会自动刷新。');
+      } else {
+        loadData(true).then(function(){ if(!wasOffline) toast('岗位表有更新，已重新读取'); });
+      }
+    } else if(wasOffline){ loadData(true); }
+  }).catch(function(){ setOnline(false); });
+}
+
+// ============================================================ 批量操作（勾选 → 批量标星、标紧迫 / 批量清退；AI 评估在 job_eval.js）
+// 勾选状态存在 job_eval.js 的 window.TD_PICK 里，底部那条栏也是它画的；这里只管真正改表的部分。
+var BATCH_TRACK = ['意向', '投递状态', '投递岗位', '投递日期', '关键日期', '人工备注', '紧迫程度'];
+function batchIds(){ return Array.from(window.TD_PICK || []).filter(function(id){ return S.byId[id]; }); }
+function batchUnpick(ids){
+  var P = window.TD_PICK; if(!P) return;
+  ids.forEach(function(id){ P.delete(id); });
+  if(window.TD_PICK_REFRESH) window.TD_PICK_REFRESH();
+}
+window.TD_ROWS = function(){ return currentRows().map(function(r){ return r['岗位ID']; }); };
+window.TD_BATCH = function(action){
+  var ids = batchIds();
+  if(!ids.length){ toast('先在列表里勾选岗位'); return; }
+  if(action === 'archive'){
+    var ops = ids.filter(function(id){ var r = S.byId[id]; return BATCH_TRACK.some(function(k){ return r[k]; }); }).length;
+    return modal({title: '清退勾选的 ' + ids.length + ' 条？',
+      text: (ops ? '其中 ' + ops + ' 条有星标、投递记录或备注，请确认真的不要了。' : '') + '清退后岗位库和统计里不再显示，数据和修改记录都保留，随时可以在“整理 / 已清退”里恢复。',
+      input: '', placeholder: '清退原因（可不填，默认“批量清退”）',
+      buttons: [{label: '取消', value: 'no'}, {label: '确认清退 ' + ids.length + ' 条', value: 'yes', primary: true}]})
+    .then(function(res){
+      if(res.value !== 'yes') return;
+      var reason = (res.input || '').slice(0, 200) || '批量清退';
+      return archApplyItems(ids.map(function(id){ return {id: id, reason: reason}; }), function(j){ batchUnpick((j.done || []).concat(j.skipped || [], j.missing || [])); });
+    });
+  }
+  if(action.indexOf('urgency:') === 0){
+    var uv = action.slice(8);
+    return modal({title: '把 ' + ids.length + ' 条的紧迫程度' + (uv ? '改成“' + uv + '”？' : '恢复成自动判断？'), text: uv ? '手动指定后不再跟着截止时间变，随时可以恢复自动。' : '按截止时间判断：7 天内三闪，8 到 30 天两闪，更久一闪，截止不明是两个虚的。',
+      buttons: [{label: '取消', value: 'no'}, {label: '确认修改', value: 'yes', primary: true}]})
+    .then(function(res){
+      if(res.value !== 'yes') return;
+      return apiTool('/api/library/batch-urgency', {ids: ids, urgency: uv}).then(function(j){ toast('已改 ' + j.done.length + ' 条'); return loadData(true); })
+        .catch(function(e){ toast('批量修改失败：' + e.message, 'bad', 6000); });
+    });
+  }
+  if(action.indexOf('intent:') === 0){
+    var v = action.slice(7);
+    var label = '“' + M.starText(v) + '”';
+    var change = ids.filter(function(id){ return (S.byId[id]['意向'] || '') !== v; });
+    if(!change.length){ toast('勾选的 ' + ids.length + ' 条已经都是' + label + '了'); return; }
+    var same = ids.length - change.length;
+    return modal({title: '把 ' + change.length + ' 条的星标改成' + label + '？',
+      text: (same ? '另有 ' + same + ' 条本来就是' + label + '，不动。' : '') + '只改星标，投递状态、日期、备注都不动；每条都会留下修改记录，可以在详情里看到。',
+      buttons: [{label: '取消', value: 'no'}, {label: '确认修改', value: 'yes', primary: true}]})
+    .then(function(res){
+      if(res.value !== 'yes') return;
+      return apiTool('/api/library/batch-intent', {ids: change, intent: v}).then(function(j){
+        var bits = ['已把 ' + j.done.length + ' 条标为' + label];
+        if((j.missing || []).length) bits.push(j.missing.length + ' 条找不到（可能刚被清退）');
+        toast(bits.join('，') + (j.written === false ? '（表格正被占用，关掉 Excel/WPS 后会自动写入）' : ''), j.written === false ? 'warn' : '', 4500);
+        return loadData(true);
+      }).catch(function(e){ toast('批量修改失败：' + e.message, 'bad', 6000); });
+    });
+  }
+};
+
+// ============================================================ 启动
+function init(){
+  var savedF = lsGet('td_filters', null);
+  if(savedF && typeof savedF === 'object'){ Object.keys(S.f).forEach(function(k){ if(k in savedF && typeof savedF[k] === typeof S.f[k]) S.f[k] = savedF[k]; }); }
+  S.sort = lsGet('td_sort2', 'smart') || 'smart';
+  var hp = (location.hash || '').slice(1);
+  if(/^(todo|fresh|soon|prog|check|key)$/.test(hp)) S.pendingPreset = hp;
+  bind();
+  switchView(lsGet('td_view', 'lib') === 'board' ? 'board' : 'lib');
+  loadData().then(function(){
+    if(/^[A-Za-z]\d+$/.test(hp) && S.byId[hp]) openDrawer(hp);   // 从“网申助手”点单位名过来
+    if(S.pendingPreset){ applyPreset(S.pendingPreset); S.pendingPreset = null; try{ history.replaceState(null, '', location.pathname); }catch(e){} }
+  });
+  var rt = null;
+  window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ placeDrawer(); fitDetail(); }, 150); });
+  window.addEventListener('scroll', fitDetail, {passive: true}); fitDetail();
+  setInterval(poll, 15000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(); });
+}
+init();
+})();
+</script>
+</body>
+</html>

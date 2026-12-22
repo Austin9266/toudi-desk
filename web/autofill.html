@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网申助手 · 投递台</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--gray-bg)}*{box-sizing:border-box}body{margin:0}
+main{max-width:1440px;margin:22px auto;padding:0 26px 90px}h1{font-size:23px;margin:0}h2{font-size:17px;margin:0}h3{font-size:14px;margin:14px 0 6px;color:var(--ink2)}
+p{line-height:1.7;color:var(--ink2);margin:6px 0}section.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:16px}
+button,.btn{font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:7px 13px;color:var(--ink2);cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button.warn{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}button.danger{border-color:var(--red-line);color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}button.small,.btn.small{padding:3px 9px;font-size:12px;border-radius:7px}button.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--panel);color:var(--ink)}textarea{width:100%;resize:vertical}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--accent);vertical-align:-3px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.muted{font-size:13px;color:var(--muted)}.small{font-size:12px}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}[hidden]{display:none!important}a{color:var(--accent)}summary{cursor:pointer;font-weight:600}
+#status{position:sticky;top:0;z-index:6;padding:11px 18px;background:var(--gray-bg);border-radius:9px;white-space:pre-wrap;margin-bottom:14px}#status.error{background:var(--amber-bg);color:var(--amber)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:980px){.steps{grid-template-columns:1fr}}
+.stepcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);min-width:0}.stepcard .no{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);align-items:center;justify-content:center;font-size:13px;font-weight:600;margin-right:6px}
+.jobbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);margin-top:8px}.jobbox b{font-size:15px}.url{word-break:break-all;font-size:12px;color:var(--ink2)}
+.list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:6px}.list .it{padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}.list .it:hover{background:var(--panel2)}.list .it:last-child{border:0}
+.st{display:inline-block;font-size:11px;border-radius:9px;padding:0 7px;background:var(--gray-bg);color:var(--ink2);margin-left:4px}.st.filling{background:var(--amber-bg);color:var(--amber)}.st.done{background:var(--blue-bg);color:var(--blue)}
+.tabs{display:flex;flex-direction:column;gap:4px;margin-top:6px}.tabs label{display:flex;gap:6px;font-size:12px;align-items:flex-start;word-break:break-all}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.state{display:inline-block;font-weight:600;border-radius:8px;padding:2px 10px;background:var(--gray-bg);color:var(--ink2)}.state.running{background:var(--accent-soft);color:var(--green)}.state.waiting,.state.paused{background:var(--amber-bg);color:var(--amber)}.state.finished{background:var(--blue-bg);color:var(--blue)}.state.error{background:var(--red-bg);color:var(--red)}
+.help{margin-top:12px;border:2px solid var(--amber-line);background:var(--amber-bg);border-radius:12px;padding:14px}.help .q{white-space:pre-wrap;font-size:15px;color:var(--amber);line-height:1.7}
+.help .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.help textarea{margin-top:10px;min-height:56px}
+.done{margin-top:12px;border:2px solid var(--accent-line);background:var(--blue-bg);border-radius:12px;padding:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);min-width:0}.box h3{margin:0 0 6px}
+.plan li{font-size:13px;margin:2px 0;list-style:none}.plan{padding:0;margin:0}.plan .s{display:inline-block;width:16px;text-align:center;margin-right:4px}
+ul.todo{margin:0;padding-left:18px;font-size:13px}ul.todo li{margin:3px 0}
+.log{max-height:330px;overflow:auto;font:12px/1.7 ui-monospace,"PingFang SC",monospace;color:var(--ink2);white-space:pre-wrap}
+.log .ai{color:var(--blue)}.log .human{color:var(--amber);font-weight:600}.log .learn{color:var(--blue);font-weight:600}.log .error,.log .warn{color:var(--red)}.log .t{color:var(--muted);margin-right:6px}
+.livepanel{margin-top:12px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 14px}
+.livepanel pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;padding:6px 8px;border-radius:6px;font:12px/1.6 ui-monospace,"PingFang SC",monospace;max-height:120px;overflow:auto}
+pre.think{background:var(--gray-bg);color:var(--muted)}pre.ans{background:var(--panel2);color:var(--ink2);max-height:80px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--gray-bg);font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;border-radius:5px;padding:1px 6px;margin:0 3px 3px 0;background:var(--gray-bg);color:var(--ink2);white-space:nowrap}
+.tag.builtin{background:var(--gray-bg)}.tag.ai{background:var(--blue-bg);color:var(--blue)}.tag.human{background:var(--amber-bg);color:var(--amber)}.tag.demo{background:var(--blue-bg);color:var(--blue)}.tag.off{background:var(--red-bg);color:var(--red)}
+.set .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}.set label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+.set label.inline{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.sesbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.ses{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--panel2);cursor:pointer;font-size:13px;display:flex;gap:6px;align-items:center}
+.ses.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--line)}.ses .dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.ses .dot.running{background:var(--accent)}.ses .dot.waiting,.ses .dot.paused{background:var(--amber)}.ses .dot.finished{background:var(--blue)}.ses .dot.error{background:var(--red)}
+.log .sup{color:var(--blue);font-weight:600}.supbox{border:1px solid var(--line);background:var(--blue-bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.bh{display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}.bh p{margin:0;font-size:14px;line-height:1.6}
+.privcard{font-size:14px}.privcard p{margin:4px 0 8px;font-size:13.5px}
+</style>
+<link rel="stylesheet" href="/theme.css"><script src="/boot.js"></script>
+<main>
+<div class="bh"><h1>网申助手</h1><p>AI 按你的简历填网申，拿不准的停下来问你。提交、登录、验证码、上传，永远由你自己点。</p></div>
+<nav class="td-sub" aria-label="网申助手"><a href="/batch">同时填几份</a><a href="/autofill" aria-current="page">单独填一份</a><a href="/autofill#more">技能和设置</a></nav>
+<div id="status" role="status" aria-live="polite">正在读取…</div>
+<p class="muted" id="aiLine" style="margin:0 0 14px"></p>
+
+<section class="card" data-view="more" hidden><div id="privCard" class="privcard"></div></section>
+
+<section class="card" data-view="fill">
+  <div class="steps">
+    <div class="stepcard">
+      <h2><span class="no">1</span>选岗位 <span class="muted">（可不选）</span></h2>
+      <p class="small muted" style="margin-top:4px">选了岗位：开始填写时投递进度自动改成“填写中”，填完后问你要不要改成“已填完”。</p>
+      <input type="search" id="jobQ" placeholder="搜单位、岗位、编号" style="width:100%" aria-label="搜索岗位">
+      <div class="list" id="jobList" hidden></div>
+      <div class="jobbox" id="jobBox" hidden></div>
+    </div>
+    <div class="stepcard">
+      <h2><span class="no">2</span>网申专用浏览器</h2>
+      <p class="small muted" style="margin-top:4px">单独的一个 Chrome 窗口，登录状态会一直保存在它里面，和你平时用的 Chrome 分开。第一次用某个网站要在里面登录一次。</p>
+      <div class="row"><span id="brState" class="muted">读取中…</span></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="brOpen">打开专用浏览器</button><button id="brUrl" hidden>在专用浏览器里打开投递网址</button><button id="brWin" hidden title="同时填几份时，每份放在自己的窗口里，互不遮挡">在新窗口打开投递网址</button><button class="small" id="brRefresh">刷新</button><button class="small danger" id="brClose" hidden>关闭专用浏览器</button></div>
+      <div class="tabs" id="brTabs"></div>
+    </div>
+    <div class="stepcard">
+      <h2><span class="no">3</span>开始填写</h2>
+      <p class="small muted" style="margin-top:4px">先在专用浏览器里登录、点到要填的页面（要先点“申请 / 投递”才进得去的，你自己点进去）。</p>
+      <div class="row"><label class="small muted">按哪个平台的简历填 <select id="platSel" aria-label="平台"><option value="">自动识别（没有专用版就用主简历）</option></select></label></div>
+      <div class="ctl"><button class="primary" id="goStart">开始填写</button><span id="stateTag" class="state">未开始</span></div>
+      <p class="small muted" id="parNote" style="margin-top:6px">可以同时填几份：每份用专用浏览器里的一个窗口，选好岗位和标签页再点“开始填写”。</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="runCard" data-view="fill">
+  <div class="row"><h2>填写过程</h2><span class="muted" id="runMeta"></span><span class="grow"></span>
+    <button id="goPause" class="warn" hidden>暂停</button><button id="goResume" class="primary" hidden>继续</button><button id="goFinish" hidden>我已填完</button><button id="goStop" class="danger" hidden>停止</button></div>
+  <div class="sesbar" id="sesBar" hidden></div>
+  <div class="muted small" id="statusChange"></div>
+  <div class="muted small" id="supLine" hidden></div>
+  <div class="help" id="helpBox" hidden>
+    <div class="row"><b>需要你帮忙</b><span class="muted small" id="helpMeta"></span></div>
+    <div class="q" id="helpQ"></div>
+    <div class="opts" id="helpOpts"></div>
+    <textarea id="helpText" placeholder="可以用一句话告诉 AI 怎么做，例如：“学校要点右边的放大镜再搜”“成绩只填整数，小数写在备注里”“这一块不用填”"></textarea>
+    <div class="opts">
+      <button class="primary" id="hDone" title="你在网申页面上自己处理好以后点这个；程序会记下你刚才的操作，学成技能">我处理好了，继续</button>
+      <button id="hHint" title="把上面写的话交给 AI，让它照做">按我说的继续</button>
+      <button id="hSkip">跳过这一项</button>
+      <button class="danger" id="hStop">停止</button>
+    </div>
+    <p class="muted small" id="helpTip">提示：在网申页面上自己动手处理时，程序会记录你的点击和输入；点“我处理好了”后，AI 会把你的做法总结成技能，下次遇到同样的控件直接照做。</p>
+  </div>
+  <div class="done" id="doneBox" hidden>
+    <div class="q" id="doneQ" style="white-space:pre-wrap;line-height:1.7"></div>
+    <div class="opts row" style="margin-top:10px" id="doneOpts"></div>
+    <div class="muted small" id="doneRes"></div>
+  </div>
+  <div class="livepanel" id="livePanel" hidden>
+    <div class="row"><i class="td-spin" id="liveSpin"></i><b id="liveTitle">AI 正在处理</b><span class="muted small" id="liveSum"></span><span class="grow"></span><label class="muted small"><input type="checkbox" id="liveShow" checked> 显示思考过程</label></div>
+    <div id="liveBody"></div>
+  </div>
+  <div class="cols">
+    <div class="box"><h3>这一页要做的事（AI 的计划）</h3><ul class="plan" id="planList"><li class="muted">开始后显示</li></ul></div>
+    <div class="box"><h3>要你自己做的事</h3><ul class="todo" id="humanList"><li class="muted">暂无</li></ul><h3>建议你核对</h3><ul class="todo" id="reviewList"><li class="muted">暂无</li></ul></div>
+  </div>
+  <div class="box" style="margin-top:12px"><div class="row"><h3 style="margin:0">过程记录</h3><span class="grow"></span><input type="text" id="hintNow" placeholder="运行中也可以随时补一句指导" style="width:320px"><button class="small" id="hintSend">发送</button></div>
+    <div class="log" id="logBox"><span class="muted">还没有开始。</span></div></div>
+</section>
+
+<section class="card" data-view="more" hidden><details id="skillBox"><summary>技能库与经验（<span id="skillCount">…</span>）</summary>
+  <p class="muted">技能 = 怎么操作某一类控件（下拉框、日期框、学校搜索弹窗……）。内置的是常见组件库的通用做法；“AI 总结 / 你的指导 / 你的演示”是填写中学到的，下次遇到同类控件程序先按它做，失败多于成功且失败 3 次会自动停用。经验 = 某个平台或网站的规律，每次都会告诉 AI。</p>
+  <div style="overflow:auto"><table><thead><tr><th>技能</th><th>适用</th><th>来源</th><th>成功 / 失败</th><th>做法</th><th></th></tr></thead><tbody id="skillRows"></tbody></table></div>
+  <h3>经验备忘</h3>
+  <div id="noteRows"></div>
+  <div class="row" style="margin-top:8px"><select id="noteScope" aria-label="范围"><option value="global">通用</option><option value="platform">平台</option><option value="site">网站（域名）</option></select>
+    <input type="text" id="noteKey" placeholder="平台名或域名" style="width:170px"><input type="text" id="noteText" class="grow" placeholder="例如：这个网站的英语等级只能选一项，选最高的那项"><button id="noteAdd">添加</button></div>
+</details></section>
+
+<section class="card" data-view="more" hidden><div class="row"><h2>用哪份简历</h2><span class="muted" id="resumeSum"></span><span class="grow"></span><a class="btn" href="/resume">编辑简历和填写规矩</a></div>
+  <p class="muted">一份主简历就够用。某个平台的格式特别不一样时，才需要另存一份那个平台的专用版。</p></section>
+
+<section class="card set" data-view="more" hidden><details id="setBox"><summary>设置：求助阈值、步数、截图、这个功能用的 AI</summary>
+  <div class="grid">
+    <label>求助阈值（AI 自评难度到这个数就停下来问你，1–10）<input type="range" id="sThreshold" min="1" max="10"><span class="muted" id="sThresholdV"></span></label>
+    <label>一次最多走几步（每步调用一次模型）<input type="number" id="sSteps" min="5" max="200"></label>
+    <label>同一个格子失败几次就问你<input type="number" id="sFail" min="1" max="5"></label>
+    <label>截图<select id="sShots"><option value="auto">需要时才截图（新页面、出错、弹窗读不懂）</option><option value="always">每步都截图（更稳，更慢更贵）</option><option value="never">不截图，只看页面结构（最省）</option></select></label>
+    <label>专用浏览器路径（留空自动找 Chrome / Edge）<input type="text" id="sPath" placeholder="/Applications/Google Chrome.app"></label>
+    <label>调试端口<input type="number" id="sPort" min="1024" max="65535"></label>
+    <label>最多同时填几份（1–5）<input type="number" id="sPar" min="1" max="5"></label>
+    <label>能搜索的下拉：打字后最多等几秒看结果（3–20）<input type="number" id="sWait" min="3" max="20"></label>
+  </div>
+  <div class="row" style="margin-top:10px"><label class="inline"><input type="checkbox" id="sEdit"> 允许 AI 修改已经有内容的格子（默认只填空白、补缺的条目）</label>
+    <label class="inline"><input type="checkbox" id="sLearn"> 成功后让 AI 总结成技能</label>
+    <label class="inline"><input type="checkbox" id="sVisual"> 认不出的下拉 / 日期框：最后截图让看图模型一步步点选</label></div>
+  <div class="supbox">
+    <h3 style="margin-top:0">监督者 AI（更高级的模型）</h3>
+    <p class="muted small">执行的 AI 卡住、要提问、同一个格子反复失败时，先请监督者看：它会亲自操作、给出指导，或者把问题整理清楚再来问你。登录、验证码、上传、删除确认这些仍然直接问你。监督者可以是能看图的多模态模型，也可以是纯文本模型（要看截图时先让上面的图像识别模型描述）。密钥和全局“AI 设置”共用。</p>
+    <div class="row"><label class="inline"><input type="checkbox" id="supOn"> 启用监督者</label></div>
+    <div class="grid">
+      <label>服务商<select id="supProv"></select></label>
+      <label>模型<select id="supPick" hidden></select><input type="text" id="supModel" spellcheck="false" placeholder="输入模型名"></label>
+      <label>能不能看图<select id="supVision"><option value="auto">自动判断（按模型列表；拿不准先试，被拒就改为看描述）</option><option value="yes">能看图（多模态）</option><option value="no">不能看图（纯文本，先由图像识别模型描述截图）</option></select></label>
+      <label>一次填写最多请它几次<input type="number" id="supMax" min="1" max="50"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="supTest">测试监督者</button><span class="muted" id="supMsg"></span></div>
+    <p class="muted small">改完点下面的“保存设置”。</p>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="sSave">保存设置</button><span class="muted" id="sMsg"></span></div>
+  <h3>这个功能用的 AI</h3>
+  <p class="muted small">默认跟随“AI 设置”。也可以单独选：看截图要用能看图的模型，判断怎么填可以换成更会推理的纯文本模型。</p>
+  <div class="row"><label class="inline"><input type="radio" name="aiFollow" value="follow"> 跟随全局 AI 设置</label><label class="inline"><input type="radio" name="aiFollow" value="own"> 单独设置</label><span class="muted" id="aiNow"></span></div>
+  <div id="aiOwn" hidden>
+    <div class="grid"><label>图像识别 · 服务商<select id="vProv"></select></label><label>图像识别 · 模型（需支持图片）<select id="vPick" hidden></select><input type="text" id="vModel" spellcheck="false"></label></div>
+    <div class="row" style="margin-top:8px"><label class="inline"><input type="radio" name="tMode" value="same"> 信息处理用同一个模型</label><label class="inline"><input type="radio" name="tMode" value="separate"> 信息处理单独选</label></div>
+    <div class="grid" id="tBox" hidden><label>信息处理 · 服务商<select id="tProv"></select></label><label>信息处理 · 模型（不需要支持图片）<select id="tPick" hidden></select><input type="text" id="tModel" spellcheck="false"></label></div>
+    <p class="warn small" id="aiKeyWarn" hidden></p>
+    <div class="row" style="margin-top:8px"><button class="primary" id="aiSave">保存模型设置</button><button id="aiTestV">测试图像识别</button><button id="aiTestT">测试信息处理</button><span class="muted" id="aiMsg"></span></div>
+  </div>
+</details></section>
+</main>
+<script src="/nav.js"></script>
+<script src="/autofill.js"></script>
+</html>

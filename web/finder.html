@@ -1,0 +1,217 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI找工作 · 投递台</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--gray-bg)}*{box-sizing:border-box}body{margin:0}
+main{max-width:1500px;margin:20px auto;padding:0 25px 90px}h1{font-size:23px;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:16px 0 6px}
+p{line-height:1.7;color:var(--ink2);margin:6px 0}section.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+button,.btn{font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:8px 14px;color:var(--ink2);cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}body.working,body.working button{cursor:progress}button.small,.btn.small{padding:4px 9px;font-size:12px;border-radius:7px}
+button.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--panel);color:var(--ink)}textarea{width:100%;resize:vertical}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--accent);vertical-align:-3px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.muted{font-size:13px;color:var(--muted)}.notice{color:var(--amber);font-size:13px}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}[hidden]{display:none!important}a{color:var(--accent)}summary{cursor:pointer;font-weight:600}
+#status{position:sticky;top:0;z-index:6;padding:12px 20px;background:var(--gray-bg);border-radius:9px;white-space:pre-wrap;margin-bottom:16px}#status.error{background:var(--amber-bg);color:var(--amber)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.drop:focus-visible,.tab:focus-visible{outline:3px solid var(--line)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.pcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px}
+.pcard .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gray-bg);color:var(--ink2);display:flex;align-items:center;justify-content:center;font:600 13px ui-monospace,monospace}
+.pcard b{display:block;margin-bottom:4px}.pcard span{font-size:13px;color:var(--ink2);line-height:1.6}
+.drop{border:2px dashed var(--line);border-radius:12px;text-align:center;padding:16px;background:var(--panel2);cursor:pointer;margin-top:8px}.drop.over{background:var(--accent-soft)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs figure{margin:0;position:relative}.thumbs img{height:80px;border:1px solid var(--line);border-radius:6px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;border-radius:50%;width:22px;height:22px;padding:0;line-height:18px}
+.tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 -22px;padding:0 14px}
+.tab{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:none;padding:9px 16px 8px;text-align:center;line-height:1.3;color:var(--ink2);margin-bottom:-1px}
+.tab small{display:block;font-size:11px;color:var(--muted)}.tab.on{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}.tab.on small{color:var(--accent)}
+.tab .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--gray-bg);color:var(--ink2);font-size:11px;margin-left:4px;font-weight:600}
+.prefs{margin-top:14px;display:flex;flex-direction:column;gap:10px}.lbl{color:var(--ink2);font-weight:600;min-width:56px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chip{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:4px 11px;font-size:13px;color:var(--ink2)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.chip:disabled{cursor:default}
+.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.chan{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
+.campus{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);margin-top:12px}
+.campus textarea{width:100%;margin:8px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.campus .row{gap:10px;flex-wrap:wrap}
+.chan b{display:block;font-size:14px}.chan small{color:var(--muted);font-size:12px}.chan .sw{margin-left:auto}
+.switch{position:relative;width:40px;height:22px;flex:none}.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;border-radius:11px;background:var(--gray-bg);transition:.15s;cursor:pointer}
+.switch span:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:var(--panel);transition:.15s}
+.switch input:checked+span{background:var(--accent)}.switch input:checked+span:before{transform:translateX(18px)}.switch input:focus-visible+span{outline:3px solid var(--line)}
+.log{margin-top:12px;max-height:240px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:12px/1.7 ui-monospace,monospace;color:var(--ink2);white-space:pre-wrap}
+.log .e{color:var(--red)}.progress{margin-top:14px;font-size:14px;color:var(--ink)}.progress .td-spin{margin-right:8px}.progress .td-bar{height:7px}
+.advice{font-size:13px;line-height:1.6;margin:0 0 8px;padding:0;list-style:none}.advice li::before{content:"•";margin-right:6px}.advice .ok{color:var(--green)}.advice .check{color:var(--amber)}.advice .bad{color:var(--red)}.tgt{display:block;margin-top:10px}.tgt textarea{margin-top:4px}
+.scroll{overflow:auto;max-height:720px;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--gray-bg);z-index:1;white-space:nowrap;font-weight:600}tr.dim td{opacity:.62}tr:hover td{background:var(--panel2)}
+.tag{display:inline-block;font-size:11px;border-radius:5px;padding:1px 6px;margin:0 3px 3px 0;background:var(--gray-bg);color:var(--ink2);white-space:nowrap}
+.t-央国企{background:var(--red-bg);color:var(--red)}.t-事业单位{background:var(--blue-bg);color:var(--blue)}.t-中资银行{background:var(--blue-bg);color:var(--blue)}
+.t-私企{background:var(--gray-bg);color:var(--ink2)}.t-外企{background:var(--blue-bg);color:var(--blue)}.t-lib{background:var(--amber-bg);color:var(--amber)}
+.fit-符合{color:var(--green)}.fit-部分符合{color:var(--amber)}.fit-不符合{color:var(--red)}.fit-无法判断{color:var(--muted)}
+.src{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;margin-right:5px;background:var(--gray-bg);color:var(--ink2);vertical-align:1px}
+.score{display:flex;align-items:center;gap:6px}.score i{display:block;height:6px;border-radius:3px;background:var(--accent)}.score .bar{width:52px;height:6px;border-radius:3px;background:var(--blue-bg)}
+.sal-est{font-weight:500;opacity:.85}.small{font-size:12px}.ttl{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+td.acts{white-space:nowrap}td.acts button,td.acts a{margin:0 3px 4px 0}
+.pathed{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;background:var(--panel2)}.pathed .grid{display:grid;grid-template-columns:70px 160px 120px 120px 1fr;gap:8px;align-items:start}
+.pathed textarea{min-height:64px;font-size:13px}.set .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:6px}
+.set label,.fbox label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}.set label.inline,.fbox label.inline{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.fbox{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2)}.fbox .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px}
+.proposal{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;margin-top:12px}.proposal li{margin:4px 0}
+td input[type=text]{width:130px}td.w2 input{width:200px}td.w3 input{width:260px}.issue{display:block;font-size:12px;color:var(--amber);max-width:300px;line-height:1.5}
+.livepanel{margin-top:12px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px}
+.livecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:8px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.lcard.done{border-color:var(--line)}.lcard.error{border-color:var(--red-line)}
+.lhead{font-size:13px;line-height:1.5;overflow-wrap:anywhere}.lmeta{font-size:12px;color:var(--muted);margin:3px 0}
+.lcard pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;padding:6px 8px;border-radius:6px;font:12px/1.6 ui-monospace,"PingFang SC",monospace;max-height:140px;overflow:auto}
+.lcard pre.think{background:var(--panel2);color:var(--muted)}.lcard pre.ans{background:var(--panel2);color:var(--ink2);max-height:90px}
+.statusbar{display:flex;gap:0;margin-top:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.statusbar button{border:0!important;background:none!important;border-radius:0!important;padding:8px 14px 9px!important;color:var(--ink2);font-size:14px}
+.statusbar button b{font-weight:600;margin-left:5px;font-size:12px;color:var(--muted)}
+.statusbar button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold);font-weight:600}
+.batchbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.batchbar .lbl,.quick .lbl{font-size:12px;letter-spacing:2px;color:var(--muted);min-width:44px}
+.bchip{border:1px solid var(--line)!important;background:var(--panel)!important;border-radius:10px!important;padding:5px 11px!important;font-size:13px;line-height:1.25;text-align:left}
+.bchip small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.bchip.on{border-color:var(--accent)!important;background:var(--accent-soft,var(--gray-bg))!important;color:var(--accent)}
+.bchip.today{position:relative}.bchip.today::before{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.qchip{border:1px solid var(--line)!important;background:var(--panel)!important;border-radius:999px!important;padding:4px 12px!important;font-size:13px;color:var(--ink2)}
+.qchip.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--panel)!important}
+.moref{margin-top:10px}.moref summary{font-size:13px;font-weight:500;color:var(--ink2)}
+.dl{display:inline-block;font-size:11.5px;border-radius:5px;padding:0 6px;margin-top:3px;white-space:nowrap}
+.dl.passed{background:var(--gray-bg,var(--gray-bg));color:var(--gray)}.dl.soon{background:var(--red-bg,var(--red-bg));color:var(--red);font-weight:600}
+.dl.ok{background:var(--green-bg,var(--gray-bg));color:var(--green)}.dl.asap{border:1px solid var(--amber-bg,var(--line));color:var(--amber)}
+.dl.check{border:1px dashed var(--amber);color:var(--amber);cursor:help}
+.newdot{display:inline-block;font-size:10.5px;letter-spacing:1px;border-radius:4px;padding:0 5px;margin-right:5px;background:var(--gold-soft,var(--amber-bg));color:var(--amber);vertical-align:1px}
+.salcell{color:var(--salary);font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);padding:10px 25px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;z-index:5}
+</style>
+<link rel="stylesheet" href="/theme.css"><script src="/boot.js"></script>
+<main>
+<div id="status" role="status" aria-live="polite">正在读取…</div>
+
+<section class="card">
+  <div class="row"><h1>AI找工作</h1><span class="grow"></span><span class="muted" id="stats"></span></div>
+  <p>程序按你的求职方向联网搜索，先把见过的、过期的挡掉，只把新结果交给 AI 打分。你在下面挑好以后导入岗位库，投递由你自己完成。</p>
+  <p class="muted" id="aiLine"></p>
+</section>
+
+<section class="card" id="ptCard">
+  <div class="row"><h2>第一步：告诉它你要找什么</h2><span class="muted" id="ptMeta"></span><span class="grow"></span>
+    <button id="ptGo" class="primary">让 AI 按简历生成方向</button><a class="btn" href="/resume">编辑简历</a></div>
+  <label class="tgt"><b>求职目标</b> <span class="muted">届别、想做的岗位、城市、不考虑的情况，用自己的话写</span><textarea id="target" rows="2" maxlength="800" placeholder="例如：2027 届，想做产品或运营，优先杭州、上海，不考虑纯销售"></textarea></label>
+  <div class="row" style="margin-top:6px"><button class="small" id="tgSave">保存目标</button><span class="muted" id="tgMsg"></span></div>
+  <div id="ptCards" class="pcards"></div>
+  <details id="ptExtra" style="margin-top:12px"><summary>补充简历材料（可选，不保存）</summary>
+    <p class="muted">默认只读脱敏后的主简历。这里可以临时补充文字或截图。截图是原样发给 AI 的，请先把手机号、证件号裁掉。</p>
+    <textarea id="ptText" rows="4" placeholder="粘贴简历要点（可选）"></textarea>
+    <div class="drop" id="ptDrop" tabindex="0" role="button" aria-label="选择简历截图">拖入简历截图、点击选择，或直接粘贴截图 ⌘V（最多 6 块）</div><input id="ptFile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+    <div class="thumbs" id="ptThumbs"></div>
+  </details>
+  <div id="ptProposal" hidden></div>
+</section>
+
+<section class="card" id="findCard">
+  <div class="tabs" id="pathTabs" role="tablist" aria-label="求职路径"></div>
+  <div id="pathEditor" hidden></div>
+  <div class="prefs">
+    <div class="row"><span class="lbl">侧重点</span><select id="focusSel" aria-label="侧重点方案"></select><button class="small" id="focusEditBtn">编辑</button><span class="muted" id="focusSum"></span></div>
+    <div class="fbox" id="focusBox" hidden>
+      <div class="grid"><label>方案名称<input type="text" id="fName"></label><label>月薪参考线（K/月，空着不判断）<input type="number" id="fSalary" min="1" max="300" step="0.5"></label>
+        <label>只看多少天内发布的<input type="number" id="fAge" min="7" max="365"></label><label>标题排除词（用顿号或空格分隔）<input type="text" id="fExclude" placeholder="例如：实习、兼职"></label></div>
+      <label style="margin-top:8px">侧重点（写给 AI 看，用来打分和标注；不满足的不会被直接丢掉，只是分数低）<textarea id="fText" rows="6"></textarea></label>
+      <div class="row" style="margin-top:8px"><label class="inline"><input type="checkbox" id="fUnknown"> 搜索结果没有发布日期的也保留（交给 AI 看正文判断）</label></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="fSave">保存这个方案</button><button id="fSaveAs">另存为新方案</button><button id="fDelete">删除这个方案</button><button id="fCancel">放弃改动</button><span class="muted" id="fMsg"></span></div>
+    </div>
+    <div class="row"><span class="lbl">本次</span><input type="text" id="extra" class="grow" placeholder="本次额外说明，交给 AI 打分时参考（不保存），例如：这次重点看新能源行业" aria-label="本次额外说明">
+      <input type="text" id="append" style="width:230px" maxlength="16" placeholder="搜索词追加（可选），如：杭州" aria-label="本次给每个搜索词追加的关键词"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><span class="lbl">渠道</span><span class="muted">打开的渠道每次都会搜。默认用免费的浏览器搜索，不用另外买；想更快更准，可以在最下面“设置”里换成按次付费的搜索</span></div>
+  <div class="chans" id="chanList"></div>
+  <div class="campus" id="campusBox">
+    <div class="row"><span class="lbl">深挖</span><b>高校就业网</b><label class="switch sw" title="打开后，每次“开始找新岗位”都会去这些就业网翻招聘列表"><input type="checkbox" id="cpOn" aria-label="高校就业网深挖"><span></span></label>
+      <span class="muted">直接到学校就业网上翻招聘列表，不调 AI、不花搜索费。不需要的话留空就行。</span></div>
+    <details id="cpHelp"><summary>第一次用：怎么选学校、怎么找到正确的入口</summary><div class="td-tip"><p><b>选哪些学校</b>（3 到 6 个就够）</p><ol><li>你自己的学校：专场招聘和内部推荐最多。</li><li>想去的城市里、层次相近的学校：当地企业常常只去本地高校发布。</li><li>你这个专业很强的学校：对口的企业会专门去那里招。</li></ol>
+      <p><b>怎么找到入口</b></p><ol><li>搜“学校全名 官网”，打开学校官网，确认网址以 <b>.edu.cn</b> 结尾。</li><li>在官网里点“就业”“就业指导中心”或“招生就业”，跳过去的才是就业网。网址常见的开头是 job、career、jy，也有学校用就业平台的专属页面。</li><li>复制就业网首页的网址贴到下面。想更准，就点进“招聘信息”或“校园招聘”的<b>列表页</b>再复制，不要复制某一条公告。</li></ol>
+      <p><b>不要用</b>：搜索结果里的“某某高校就业网”广告、转载站、要交费或要加微信的网站。要登录才能看的列表，程序读不到。</p></div></details>
+    <textarea id="cpSites" rows="3" spellcheck="false" placeholder="一行一个：网址，后面空一格可以写名称。例如&#10;https://job.你的学校.edu.cn 我的学校" aria-label="要深挖的高校就业网"></textarea>
+    <ul class="advice" id="cpAdvice" aria-live="polite"></ul>
+    <div class="row"><label class="inline">每个网站最多挖 <input type="number" id="cpLists" min="1" max="6" style="width:56px"> 个列表</label>
+      <label class="inline">每个列表最多翻 <input type="number" id="cpPages" min="1" max="30" style="width:56px"> 页</label>
+      <label class="inline"><input type="checkbox" id="cpEvents"> 宣讲会 / 双选会也挖</label>
+      <label class="inline"><input type="checkbox" id="cpRead"> 深读读不到时用专用浏览器打开</label>
+      <button class="small" id="cpSave">保存</button><button class="small" id="cpGo">只挖就业网</button><span class="muted" id="cpMsg"></span></div>
+    <p class="muted small" style="margin:4px 0 0">只填首页时，程序会自己找“招聘信息”“实习信息”这类列表。就业网的结果不分方向，在“全部”里看。</p>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="primary" id="runGo">开始找新岗位</button><button id="runStop" hidden>停止</button><label class="inline muted"><input type="checkbox" id="runForce"> 刚搜过的也重搜</label><span class="muted" id="runHint"></span></div>
+  <div class="progress" id="runProg" hidden></div>
+  <div class="livepanel" id="livePanel" hidden>
+    <div class="row"><i class="td-spin" id="liveSpin"></i><b id="liveTitle">AI 正在处理</b><span class="muted" id="liveSum"></span><span class="grow"></span>
+      <label class="inline muted"><input type="checkbox" id="liveShow" checked> 显示思考过程</label></div>
+    <p class="muted" style="margin:4px 0 0">灰色是模型的思考过程，下面是它正在写的回答。有的模型不输出思考。字在变就说明还在干活。</p>
+    <div class="livecards" id="liveCards"></div>
+  </div>
+  <div class="log" id="runLog" hidden></div>
+</section>
+
+<section class="card" id="resCard">
+  <div class="row"><h2>找到的岗位</h2><span class="muted" id="resCount"></span><span class="grow"></span>
+    <input type="search" id="q" placeholder="搜公司、岗位、城市" aria-label="在结果里搜索" style="width:220px"><select id="sortSel" aria-label="排序"><option value="found">新找到的在前</option><option value="urgent">快截止的在前</option><option value="score">按匹配度</option><option value="publish">按发布时间</option><option value="salary">按薪资</option></select></div>
+  <div class="statusbar" id="statusBar" role="tablist" aria-label="状态"></div>
+  <div class="batchbar" id="batchBar" aria-label="按批次看"></div>
+  <div class="quick" id="quickBar"></div>
+  <details class="moref" id="moreF"><summary>更多条件</summary><div class="prefs" id="filters"></div></details>
+  <p class="muted small" id="reviewNote" style="margin:8px 0 0"></p>
+  <div class="row" id="pendBox" hidden style="margin-top:10px;background:var(--amber-bg);border-radius:9px;padding:8px 12px"><span id="pendText"></span><button class="small" id="pendGo">现在交给 AI 初筛</button><button class="small" id="pendClear">放弃这些（不交给 AI）</button></div>
+  <div class="row" style="margin-top:12px"><button id="bDraft" class="primary">加入导入草稿</button><button id="bDeep">深读所选</button><button id="bDismiss">忽略所选</button><button id="bRestore">改回待筛选</button><span class="muted" id="selCount"></span></div>
+  <div class="scroll"><table><thead><tr><th><input type="checkbox" id="selAll" aria-label="全选当前列出的岗位"></th><th>标签</th><th>公司</th><th>职位</th><th>地点</th><th>薪资</th><th>匹配</th><th>时间 · 批次</th><th>AI 说明</th><th>操作</th></tr></thead><tbody id="resRows"></tbody></table></div>
+  <div class="row" style="margin-top:8px"><button class="small" id="moreRows" hidden>再显示 200 条</button></div>
+  <details id="skipBox" style="margin-top:12px"><summary>交给 AI 之前就被规则挡掉的结果（不花 token）</summary><div id="skipList" class="small"></div></details>
+</section>
+
+<section class="card" id="draftCard" hidden>
+  <div class="row"><h2>导入草稿</h2><span class="muted" id="dCount"></span></div>
+  <p class="notice">每个格子都可以改。“更新日期”默认填岗位的发布日期（岗位表“按规则整理”按它判断是否过时）。单位性质是 AI 的判断，拿不准的可以点结果表里的“查”去企查查核对。点“确认写入”之前不会改动岗位表；人工填写的星标、投递状态和备注不会被改。</p>
+  <div class="row"><label class="inline"><input type="checkbox" id="dFillOnly" checked> 匹配到已有岗位时只补空白，不改已有内容</label>
+    <label class="inline"><input type="checkbox" id="dWriteAi" checked> 同时把 AI 的判断（薪资预估、标签、初筛说明）写进<b>新建行</b>的 AI 列</label><button id="dClear">清空草稿</button></div>
+  <div class="scroll"><table><thead><tr><th><input type="checkbox" id="dAll" checked aria-label="全选草稿"></th><th>提示</th><th>更新日期</th><th>单位性质</th><th>单位名称</th><th>可投递岗位</th><th>工作地点</th><th>投递截止时间</th><th>投递网址</th><th>备注</th></tr></thead><tbody id="dRows"></tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="dCompare">查看与岗位表的差异</button><button class="primary" id="dApply" hidden>确认写入</button></div>
+  <section id="dPreview" hidden style="margin-top:12px"></section>
+</section>
+
+<section class="card"><details id="runsBox"><summary>运行记录（每次搜了多少、挡掉多少、花了多少）</summary><div id="runsList" style="margin-top:10px"></div></details></section>
+
+<section class="card set"><details id="setBox"><summary>设置：这个功能用的 AI、搜索引擎、每次的量、渠道</summary>
+  <h3>这个功能用的 AI</h3>
+  <p class="muted">默认跟随“AI 设置”。初筛条数多，想省钱时可以在这里给 AI找工作单独选一个便宜的模型。密钥共用，在“AI 设置”里填。</p>
+  <div class="row"><label class="inline"><input type="radio" name="aiFollow" value="follow"> 跟随全局 AI 设置</label><label class="inline"><input type="radio" name="aiFollow" value="own"> 单独设置</label><span class="muted" id="aiNow"></span></div>
+  <div id="aiOwn" hidden>
+    <div class="grid"><label>图像识别 · 服务商<select id="vProv"></select></label><label>图像识别 · 模型（需支持图片）<select id="vPick" hidden></select><input type="text" id="vModel" spellcheck="false"></label></div>
+    <div class="row" style="margin-top:10px"><label class="inline"><input type="radio" name="tMode" value="same"> 信息处理与图像识别用同一个模型</label><label class="inline"><input type="radio" name="tMode" value="separate"> 信息处理单独指定</label></div>
+    <div class="grid" id="tBox" hidden><label>信息处理 · 服务商<select id="tProv"></select></label><label>信息处理 · 模型（不需要支持图片）<select id="tPick" hidden></select><input type="text" id="tModel" spellcheck="false"></label></div>
+    <p class="notice" id="aiKeyWarn" hidden></p>
+    <div class="row" style="margin-top:10px"><button class="primary" id="aiSave">保存模型设置</button><button id="aiTestV">测试图像识别</button><button id="aiTestT">测试信息处理</button><span class="muted" id="aiMsg"></span></div>
+  </div>
+  <h3>搜索引擎</h3>
+  <p class="muted"><b>不用单独买搜索服务。</b>第一项免费，用专用浏览器读必应的结果页，慢一些，偶尔要你过一次人机验证。想更快、日期更准，可以选下面按次付费的，费用从对应那家的余额里扣，价格以账单为准。</p>
+  <div id="engList"></div>
+  <h3>每次的量</h3>
+  <div class="grid"><label>每次最多搜索多少次<input type="number" id="bSearches" min="1" max="200"></label><label>每次搜索取前几条<input type="number" id="bPer" min="5" max="50"></label>
+    <label>每次最多交给 AI 初筛多少条<input type="number" id="bAi" min="10" max="1000"></label><label>同时处理几条（每条都是单独一次对话，1–5）<input type="number" id="bWorkers" min="1" max="5"></label>
+    <label>同一个搜索几小时内不重搜<input type="number" id="bGap" min="0" max="168"></label>
+    <label>待筛选放几天没处理就自动归档（3–90）<input type="number" id="bReview" min="3" max="90"></label></div>
+  <h3>深读</h3>
+  <div class="grid"><label>搜完后自动深读前几条（0 = 不自动）<input type="number" id="dAuto" min="0" max="20"></label><label>自动深读的最低匹配度<input type="number" id="dMin" min="0" max="100"></label></div>
+  <div class="row" style="margin-top:8px"><label class="inline"><input type="checkbox" id="dFetch"> 本机读不到正文（验证页、脚本加载）时改用 DeepSeek 读网页（约 0.005 元/次，需要 DeepSeek 密钥）</label></div>
+  <div class="row" style="margin-top:8px"><label class="inline"><input type="checkbox" id="dTrace"> 追源头：转载的岗位顺着原文链接、“阅读原文”、二维码找原始公告和真正的投递入口（只读网页，不花钱）</label></div>
+  <div class="row" style="margin-top:4px"><label class="inline"><input type="checkbox" id="dTraceSearch"> 原文里一个入口都没有时，搜一次单位官方招聘页（用上面选的搜索引擎，约 0.005 元/次；结果只作“待核对”的候选，不会自动当投递网址）</label></div>
+  <h3>渠道</h3>
+  <p class="muted">“限定网站”写给支持运算符的 DeepSeek 搜索（如 gov.cn、mp.weixin.qq.com，最多 6 个）；“智谱：限定域名”只能写一个；“智谱：追加关键词”在没有限定域名时加在搜索词后面。</p>
+  <div id="chanEdit"></div><button class="small" id="chanAdd">+ 添加渠道</button>
+  <h3>屏蔽的网站</h3>
+  <p class="muted">这些网站的结果直接挡掉，不交给 AI（一行一个域名）。</p>
+  <textarea id="blockList" rows="4" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:12px"><button class="primary" id="setSave">保存这些设置</button><span class="muted" id="setMsg"></span></div>
+</details></section>
+</main>
+<div class="footer" id="footer" hidden><span id="fSummary" class="grow"></span><button id="fGoDraft" class="primary">去导入草稿</button></div>
+<script src="/nav.js"></script>
+<script src="/preview_ui.js"></script>
+<script src="/finder.js"></script></html>

@@ -1,0 +1,19 @@
+# 你的个人数据：岗位表、简历、日志、设置都在这里，永远不要提交
+/data/
+
+# 缓存与系统文件
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.tmp
+
+# 本机编译出来的小组件
+/native/build/
+
+# 你自己的敏感词表（tools/release_check.py 用）
+/tools/private_words.txt
+
+# 编辑器
+.idea/
+.vscode/

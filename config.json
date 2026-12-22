@@ -1,0 +1,5 @@
+{
+  "_说明": "一般不用改。port 是网页端口；browser 是用哪个浏览器打开（default / chrome / safari / edge / firefox）。",
+  "port": 8765,
+  "browser": "default"
+}

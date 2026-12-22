@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网申助手 · 投递台</title>
+<style>
+*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+main{max-width:1440px;margin:22px auto;padding:0 26px 120px}
+.bh{display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}.bh h1{margin:0}.bh p{margin:0;font-size:14px;line-height:1.6;max-width:none}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.bar h2{font-size:18px;margin:0}.grow{flex:1}
+button:disabled{opacity:.42;cursor:not-allowed}
+#say:empty{display:none}#say{font-size:13.5px;color:var(--ink2);margin:0 0 12px;white-space:pre-wrap}#say.bad{color:var(--red)}
+#lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:14px;align-items:start;margin-bottom:34px}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px 13px;min-width:0;box-shadow:var(--shadow)}
+.lane.need{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),var(--shadow)}.lane.bad{border-color:var(--red)}
+.lh{display:flex;align-items:flex-start;gap:10px}.lh .co{font:600 17px/1.35 var(--serif);flex:1;min-width:0;overflow-wrap:anywhere}
+.pill{flex:none;font-size:12.5px;line-height:1;padding:5px 10px;border-radius:999px;background:var(--gray-bg);color:var(--gray);margin-top:1px}
+.pill.running,.pill.starting{background:var(--accent-soft);color:var(--accent)}.pill.waiting,.pill.paused{background:var(--amber-bg);color:var(--amber)}.pill.finished{background:var(--green-bg);color:var(--green)}.pill.error,.pill.closed{background:var(--red-bg);color:var(--red)}
+.lm{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:5px}.lm .pos{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.prog{height:3px;border-radius:3px;background:var(--line2);margin:12px 0 7px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.now{margin-top:7px;font-size:13px;color:var(--ink2);line-height:1.55;min-height:20px;overflow-wrap:anywhere}.now .tail{display:block;color:var(--muted);font-size:12.5px;line-height:1.55;height:39px;overflow:hidden;display:flex;align-items:flex-end}.now b{font-weight:600;color:var(--ink)}
+.ask{margin-top:11px;padding:12px 13px;border-radius:10px;background:var(--gold-soft)}.ask .q{font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;color:var(--ink)}
+.ops{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.ask .ops{margin-top:10px}.lane>.ops,.lane .main{margin-top:12px}
+.lane textarea{width:100%;min-height:42px;margin-top:9px;font:inherit;font-size:13.5px;padding:7px 9px;resize:vertical;display:block}
+html.td-tool body .lane button{padding:5px 12px;font-size:13px}html.td-tool body .lane button.q{border-color:transparent;background:none;color:var(--ink2);padding:5px 7px}html.td-tool body .lane button.q:hover{color:var(--accent);text-decoration:underline}
+.note{font-size:12.5px;line-height:1.5;color:var(--amber);margin-top:8px}.todo{font-size:13px;line-height:1.6;margin-top:9px;color:var(--ink2)}.todo b{color:var(--ink)}.todo ul{margin:2px 0 0;padding-left:18px}
+.lane details{margin-top:10px;font-size:12.5px}.prog+.now{margin-top:0}.lane summary{cursor:pointer;color:var(--muted);font-weight:400}.lg{max-height:210px;overflow:auto;margin-top:6px;line-height:1.65;color:var(--ink2);overflow-wrap:anywhere}.lg i{font-style:normal;color:var(--muted);margin-right:6px}.lg .human,.lg .warn{color:var(--amber)}.lg .error{color:var(--red)}
+.lane select{font:inherit;font-size:13px;padding:4px 6px;max-width:100%}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:26px;color:var(--ink2);line-height:1.7;font-size:14.5px}
+.qt{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.qr{display:grid;grid-template-columns:34px 34px 58px 74px minmax(0,1.3fr) minmax(0,1.5fr) 150px;gap:0 12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line2);font-size:14px}
+.qr:last-child{border-bottom:0}.qr:hover{background:var(--panel2)}.qr.on{background:var(--accent-soft)}.qr.hd{font-size:12.5px;color:var(--muted);background:var(--panel2);padding-block:8px}
+.qr .no{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.qr .co{font:600 15px/1.35 var(--serif);overflow-wrap:anywhere}.qr .co a{color:inherit!important;text-decoration:none}.qr .co a:hover{text-decoration:underline}
+.qr .sub{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qr .pos{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45;color:var(--ink2)}
+.qr .dl{font-size:13px;color:var(--ink2);line-height:1.4}.qr .dl.hot{color:var(--red);font-weight:600}.qr .w{font-size:12px;color:var(--amber);display:block}
+html.td-tool body .qr button.w{all:unset;font-size:12px;color:var(--amber);cursor:pointer;text-decoration:underline;display:block}
+.qr input[type=checkbox]{width:18px;height:18px;margin:0;justify-self:center}
+.more{display:block;text-align:center;padding:12px}
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px rgba(0,0,0,.5)}#foot>div{max-width:1440px;margin:0 auto;padding:11px 26px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}#foot .n{font-size:14px}
+.bar label{font-size:13.5px;color:var(--ink2);display:flex;gap:6px;align-items:center}.bar input[type=search]{font:inherit;font-size:14px;padding:6px 10px;width:210px}
+@media(max-width:860px){main{padding:0 14px 150px}#lanes{grid-template-columns:1fr}.qr{grid-template-columns:28px 1fr auto;gap:3px 10px}.qr.hd,.qr .no{display:none}.qr>.c1{grid-row:1/5}.qr>.st,.qr>.fl,.qr>.un,.qr>.ps,.qr>.dl{grid-column:2/4}.qr>.st{grid-column:2;grid-row:2}.qr>.fl{grid-column:3;grid-row:2}.qr>.un{grid-row:1}#foot>div{padding:10px 14px}}
+</style>
+<link rel="stylesheet" href="/theme.css"><script src="/boot.js"></script>
+<main>
+<div class="bh"><h1>网申助手</h1><p>AI 按你的简历填网申，拿不准的停下来问你。提交、登录、验证码、上传，永远由你自己点。</p></div>
+<nav class="td-sub" aria-label="网申助手"><a href="/batch" aria-current="page">同时填几份</a><a href="/autofill">单独填一份</a><a href="/autofill#more">技能和设置</a></nav>
+<div class="bar"><h2>正在处理</h2><span id="sum" class="muted"></span><span class="grow"></span><button id="allStart" hidden></button><button id="allPause" hidden>全部暂停</button><button id="allResume" hidden></button></div>
+<div id="say" role="status" aria-live="polite"></div>
+<div id="lanes"></div>
+<div class="bar"><h2>排队</h2><span id="qn" class="muted"></span><span class="grow"></span>
+  <label><input type="checkbox" id="qAll"> 也列出没标星的</label><label><input type="checkbox" id="qDate"> 只看截止明确的</label><input type="search" id="qq" placeholder="搜单位、岗位、地点" aria-label="搜索排队的岗位"></div>
+<div class="qt" id="queue"></div>
+</main>
+<div id="foot"><div><span class="n" id="pickN"></span><span class="grow"></span><button data-auto="3">自动选前 3 个</button><button data-auto="5">自动选前 5 个</button><button id="pickNone">清空</button><button class="primary" id="openBtn">打开窗口</button></div></div>
+<script src="/nav.js"></script><script src="/marks.js"></script><script src="/batch.js"></script></html>

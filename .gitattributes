@@ -1,0 +1,8 @@
+* text=auto
+*.command text eol=lf
+*.bat text eol=crlf
+*.exe binary
+*.dll binary
+*.pyd binary
+*.zip binary
+*.png binary
